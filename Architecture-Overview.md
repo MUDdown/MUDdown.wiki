@@ -1,0 +1,104 @@
+# Architecture Overview
+
+MUDdown is a **Turborepo monorepo** with npm workspaces. All code is TypeScript (ES2022, strict mode, bundler module resolution).
+
+## Package Map
+
+```
+MUDdown/
+├── packages/
+│   ├── spec/       — MUDdown specification (Markdown, no build)
+│   ├── shared/     — TypeScript types: wire protocol, blocks, items, NPCs
+│   ├── parser/     — MUDdown parser (blocks, attributes, sections, links)
+│   ├── server/     — WebSocket game server (Node.js + ws, port 3300)
+│   ├── client/     — Framework-agnostic client library
+│   ├── mcp/        — Model Context Protocol bridge
+│   └── bridge/     — Future telnet bridge (empty)
+├── apps/
+│   ├── website/    — Astro site: landing, spec, login, play client
+│   └── mobile/     — Expo React Native app (iOS/Android)
+└── turbo.json      — Build orchestration
+```
+
+## Dependency Graph
+
+```
+server  ──→  shared
+parser  ──→  shared
+client  ──→  shared
+mcp     ──→  shared
+mobile  ──→  client, shared
+website ──→  spec (reads Markdown at build time)
+```
+
+## Packages
+
+### `packages/spec`
+The MUDdown specification document (v0.1.0 draft). Pure Markdown, no build step. Defines container blocks, link schemes, wire protocol, ARIA roles, and conformance levels.
+
+### `packages/shared`
+Shared TypeScript types used across all packages:
+- `ServerMessage`, `ClientMessage` — wire protocol envelopes
+- `BlockType`, `LinkScheme` — MUDdown structural types
+- `ItemDefinition` — discriminated union (equippable/usable/base variants)
+- `NpcDefinition`, `CombineRecipe` — game entity types
+- `CharacterClass`, `CLASS_STATS` — player class definitions
+- `EquipSlot` — weapon, armor, accessory
+
+### `packages/parser`
+Parses MUDdown markup into structured data:
+- `parseBlocks()` — extract container blocks with attributes
+- `parseAttributes()` — parse key=value pairs
+- `extractLinks()` — find game links with scheme/target/display
+- `parseSections()` — split content by H2 headings
+- `parse()` — full document parser (frontmatter + blocks)
+
+### `packages/server`
+The game server (Node.js + `ws` on port 3300):
+- Player session management and command handling
+- World loader (rooms, items, NPCs, recipes from files)
+- Combat system, NPC dialogue, item interactions
+- GitHub/Google/Microsoft/Discord OAuth2 authentication
+- SQLite persistence (players, world state, auth sessions)
+- LLM integration (Vercel AI SDK + Claude) for NPC dialogue, hints, room descriptions, lore RAG
+- Entity lifecycle hooks (onCreate, onReset, onContact)
+- Rate limiting (token bucket per session)
+
+### `packages/client`
+Framework-agnostic client library:
+- `MUDdownConnection` — WebSocket connection with auto-reconnect
+- `renderMuddown()` — MUDdown-to-HTML renderer
+- `CommandHistory` — input history with up/down navigation
+- `resolveGameLink()` — click handler for game links
+- Inventory, hints, and link state management
+
+### `packages/mcp`
+Model Context Protocol bridge — exposes game state as MCP resources (`muddown://room/current`, etc.) so AI tools can inspect and interact with the game.
+
+### `apps/website`
+Astro 4 static site:
+- Landing page, features showcase, specification docs
+- Login page (OAuth flows)
+- Play page (full web MUD client with WebSocket connection)
+- Privacy policy, licenses, games directory
+
+### `apps/mobile`
+Expo React Native app for iOS and Android. Consumes `@muddown/client` for rendering and connection. Includes character creation, inventory, and OAuth login.
+
+## Build Commands
+
+```bash
+npm install                                       # Install all dependencies
+npx turbo run build                               # Build everything
+npx turbo run build --filter=@muddown/server...   # Build server + deps only
+npx turbo run test                                # Run all tests
+```
+
+## Test Suites
+
+| Package | Framework | Tests |
+|---------|-----------|-------|
+| `packages/parser` | vitest | ~56 tests |
+| `packages/server` | vitest | ~521 tests |
+| `packages/client` | vitest | ~86 tests |
+| `packages/mcp` | vitest | ~24 tests |

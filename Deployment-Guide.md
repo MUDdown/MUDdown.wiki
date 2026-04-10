@@ -1,0 +1,145 @@
+# Deployment Guide
+
+MUDdown runs on a **Debian Linux** server with nginx for the static site and a reverse proxy to the WebSocket game server.
+
+## Server Components
+
+| Component | Technology | Port |
+|-----------|-----------|------|
+| Static website | nginx serving Astro build output | 443 (HTTPS) |
+| Game server | Node.js + ws | 3300 (proxied via nginx) |
+| Database | SQLite (via better-sqlite3) | File-based |
+| TLS | Let's Encrypt (certbot) | — |
+
+## Environment Variables
+
+### Server Core
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `3300` | WebSocket server port |
+| `MUDDOWN_DB` | `muddown.sqlite` | SQLite database file path |
+| `WEBSITE_ORIGIN` | `http://localhost:4321` | CORS allowed origin |
+
+### Rate Limiting
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `RATE_LIMIT_BURST` | `20` | Token bucket burst capacity |
+| `RATE_LIMIT_REFILL` | `5` | Tokens per second refill rate |
+
+### OAuth Providers
+
+Each provider needs a client ID, secret, and callback URL:
+
+| Provider | Variables |
+|----------|----------|
+| GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_CALLBACK_URL` |
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` |
+| Microsoft | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_CALLBACK_URL` |
+| Discord | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_CALLBACK_URL` |
+
+Callback URLs default to `http://localhost:{PORT}/auth/callback`. In production, set these to your domain (e.g., `https://muddown.com/auth/callback`).
+
+### LLM
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ANTHROPIC_API_KEY` | — | Enables AI features when set |
+| `LLM_PROVIDER` | auto-detect | `"anthropic"` or `"none"` |
+| `LLM_MODEL` | `claude-haiku-4-5-20251001` | Claude model to use |
+
+## Setup Steps
+
+### 1. System Dependencies
+
+```bash
+sudo apt update && sudo apt install -y nginx certbot python3-certbot-nginx nodejs npm
+```
+
+### 2. Clone and Build
+
+```bash
+git clone https://github.com/MUDdown/MUDdown.git /opt/muddown
+cd /opt/muddown
+npm install
+npx turbo run build
+```
+
+### 3. Environment File
+
+Create `/opt/muddown/packages/server/.env`:
+
+```env
+PORT=3300
+MUDDOWN_DB=/opt/muddown/muddown.sqlite
+WEBSITE_ORIGIN=https://muddown.com
+GITHUB_CLIENT_ID=your_id
+GITHUB_CLIENT_SECRET=your_secret
+GITHUB_CALLBACK_URL=https://muddown.com/auth/callback
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+### 4. Systemd Service
+
+The deploy config lives in `deploy/muddown-server.service`. Install it:
+
+```bash
+sudo cp deploy/muddown-server.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now muddown-server
+```
+
+### 5. Nginx Configuration
+
+Config files are in `deploy/nginx/`:
+- `muddown.conf` — Main site config (static files + WebSocket proxy)
+- `muddown-proxy.conf` — WebSocket proxy settings
+- `security-headers.conf` — CSP, HSTS, and other security headers
+
+```bash
+sudo cp deploy/nginx/*.conf /etc/nginx/sites-available/
+sudo ln -s /etc/nginx/sites-available/muddown.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 6. TLS Certificate
+
+```bash
+sudo certbot --nginx -d muddown.com -d www.muddown.com
+```
+
+### 7. Verify
+
+```bash
+# Check the game server
+systemctl status muddown-server
+
+# Check nginx
+curl -I https://muddown.com
+
+# Test WebSocket
+wscat -c wss://muddown.com/ws
+```
+
+## CI/CD
+
+GitHub Actions handles build, test, and deploy on push to `main`. The workflow:
+1. Install dependencies
+2. Build all packages
+3. Run all tests
+4. Deploy to the production server (if on `main`)
+
+## Database
+
+SQLite stores:
+- **Player accounts** — OAuth identity, created characters
+- **Character state** — room, inventory, equipment, HP
+- **World state** — room items, NPC HP, defeated NPC tracking
+- **Auth sessions** — session tokens linked to accounts
+
+The database file is specified by `MUDDOWN_DB`. Back it up regularly:
+
+```bash
+sqlite3 /opt/muddown/muddown.sqlite ".backup /backups/muddown-$(date +%Y%m%d).sqlite"
+```
