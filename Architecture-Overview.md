@@ -16,7 +16,8 @@ MUDdown/
 │   └── bridge/     — Future telnet bridge (empty)
 ├── apps/
 │   ├── website/    — Astro site: landing, spec, login, play client
-│   └── mobile/     — Expo React Native app (iOS/Android)
+│   ├── mobile/     — Expo React Native app (iOS/Android)
+│   └── desktop/    — Tauri v2 desktop app (macOS, Windows, Linux)
 └── turbo.json      — Build orchestration
 ```
 
@@ -28,6 +29,7 @@ parser  ──→  shared
 client  ──→  shared
 mcp     ──→  shared
 mobile  ──→  client, shared
+desktop ──→  client, shared
 website ──→  spec (reads Markdown at build time)
 ```
 
@@ -84,6 +86,9 @@ Astro 4 static site:
 
 ### `apps/mobile`
 Expo React Native app for iOS and Android. Consumes `@muddown/client` for rendering and connection. Includes character creation, inventory, and OAuth login.
+
+### `apps/desktop`
+Tauri v2 desktop app for macOS, Windows, and Linux. Rust backend provides native menu bar, system tray, OS notifications, and window state persistence. The webview frontend consumes `@muddown/client` for game rendering and connection. Features auto-updater with Ed25519 signature verification and GitHub Actions CI for cross-platform builds (.dmg, .msi, .AppImage/.deb). See [Desktop Client](Desktop-Client) for full details on architecture, CI, and updater configuration.
 
 ## Build Commands
 

@@ -1,0 +1,109 @@
+# Desktop App
+
+MUDdown has a native desktop app for **macOS**, **Windows**, and **Linux**. It provides the same game experience as the [web client](https://muddown.com/play) with added OS-level features like native menus, system tray, and notifications.
+
+## Download & Install
+
+Download the latest release from the [GitHub Releases page](https://github.com/MUDdown/MUDdown/releases).
+
+| Platform | File | Install |
+|----------|------|---------|
+| macOS (Apple Silicon) | `MUDdown_x.x.x_aarch64.dmg` | Open the `.dmg` and drag MUDdown to Applications |
+| macOS (Intel) | `MUDdown_x.x.x_x64.dmg` | Open the `.dmg` and drag MUDdown to Applications |
+| Windows | `MUDdown_x.x.x_x64.msi` | Run the installer and follow the prompts |
+| Linux (AppImage) | `MUDdown_x.x.x_amd64.AppImage` | `chmod +x` and run directly |
+| Linux (Debian) | `MUDdown_x.x.x_amd64.deb` | `sudo dpkg -i MUDdown_x.x.x_amd64.deb` |
+
+### Uninstall
+
+| Platform | Steps |
+|----------|-------|
+| macOS | Drag MUDdown from Applications to Trash |
+| Windows | Settings → Apps → MUDdown → Uninstall |
+| Linux (AppImage) | Delete the `.AppImage` file |
+| Linux (Debian) | `sudo apt remove muddown` |
+
+## Features
+
+### System Tray
+
+MUDdown sits in your system tray with a connection status indicator. Right-click the tray icon for:
+
+- **Show MUDdown** — bring the window to focus
+- **Quit** — exit the app
+
+### Native Menu Bar
+
+| Menu | Actions |
+|------|---------|
+| **File** | Connect, Disconnect, Quit |
+| **View** | Clear Output, Focus Input, Toggle Inventory, Toggle Hints |
+| **Help** | Game Commands, About MUDdown |
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Cmd/Ctrl + L` | Clear the output pane |
+| `Cmd/Ctrl + K` | Focus the command input |
+| `Up / Down` | Scroll through command history |
+
+### Native Notifications
+
+The desktop app sends OS notifications for:
+
+- **Player mentions** — when another player mentions you in chat
+- **Combat events** — when combat actions occur
+- **NPC contact** — when an NPC's lifecycle triggers (e.g., greeting on room entry)
+
+Notifications respect your operating system's Do Not Disturb / Focus settings.
+
+### Persistent Window State
+
+Your window size and position are saved automatically and restored when you relaunch the app. No configuration needed.
+
+### Auto-Updates
+
+When enabled, the app checks for updates automatically and verifies their authenticity with Ed25519 signature verification before installing. Updates are downloaded from GitHub Releases.
+
+## Feature Comparison
+
+| Feature | Web | Desktop | Mobile |
+|---------|:---:|:-------:|:------:|
+| Play the game | ✓ | ✓ | ✓ |
+| Character creation | ✓ | ✓ | ✓ |
+| Inventory & equipment | ✓ | ✓ | ✓ |
+| Command history | ✓ | ✓ | ✓ |
+| Clickable game links | ✓ | ✓ | ✓ |
+| OAuth login | ✓ | ✓ | ✓ |
+| AI hints | ✓ | ✓ | ✓ |
+| Native menu bar | — | ✓ | — |
+| System tray | — | ✓ | — |
+| OS notifications | — | ✓ | ✓ |
+| Persistent window state | — | ✓ | — |
+| Auto-updates | — | ✓ | via store |
+| Offline install | — | ✓ | ✓ |
+| Keyboard shortcuts | ✓ | ✓ + native | ✓ |
+
+## Connecting to a Server
+
+By default the app connects to `localhost:3300` (for local development). To connect to the production server:
+
+1. Enter `muddown.com` in the server URL field
+2. Click **Connect** or press Enter
+
+The app supports both `ws://` (local) and `wss://` (production) connections automatically based on the hostname.
+
+## Troubleshooting
+
+### macOS: "MUDdown can't be opened because Apple cannot check it for malicious software"
+
+This can happen with unsigned development builds. Right-click the app → Open → Open. Production releases are Apple-notarized and should not trigger this warning.
+
+### Linux: AppImage won't launch
+
+Ensure the file has execute permissions: `chmod +x MUDdown_*.AppImage`. You may also need FUSE installed: `sudo apt install libfuse2`.
+
+### Connection issues
+
+If you can't connect, verify the game server is running and the URL is correct. The desktop app needs network access to the server on port 3300 (local) or 443 (production via WSS).

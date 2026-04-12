@@ -20,6 +20,7 @@ MUDdown reimagines Multi-User Dungeons for the modern era by replacing ANSI esca
 | [Item Catalog](Item-Catalog) | Weapons, armor, consumables, and recipes |
 | [NPC Directory](NPC-Directory) | Characters you'll meet and where to find them |
 | [Combat Guide](Combat-Guide) | How fighting works, stats, fleeing, and respawns |
+| [Desktop App](Desktop-App) | Install the native app, features, and keyboard shortcuts |
 | [FAQ](FAQ) | Frequently asked questions and troubleshooting |
 
 ## For Developers
@@ -33,4 +34,5 @@ MUDdown reimagines Multi-User Dungeons for the modern era by replacing ANSI esca
 | [LLM Integration](LLM-Integration) | Dynamic descriptions, NPC dialogue, hints, and lore RAG |
 | [Deployment Guide](Deployment-Guide) | Server setup, nginx, systemd, TLS, and environment variables |
 | [Contributing](Contributing) | DCO, branch conventions, testing, and PR workflow |
+| [Desktop Client](Desktop-Client) | Tauri v2 architecture, CI build matrix, auto-updater, and CSP |
 | [OAuth Setup](OAuth-Setup) | Configuring GitHub, Google, Microsoft, and Discord providers |
