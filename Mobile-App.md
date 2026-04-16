@@ -82,14 +82,16 @@ Guest mode requires no login but does not save progress.
 
 ## Connecting to a Server
 
-- **Development**: Connects to `localhost:3300` (iOS) or `10.0.2.2:3300` (Android emulator) automatically
-- **Production**: Connects to `muddown.com` (configured in `app.json`)
+- **Development (iOS Simulator)**: Connects to `localhost:3300` automatically
+- **Development (physical iPhone)**: `localhost` won't work — you must update `DEV_HOST` in `apps/mobile/src/constants.ts` to your machine's LAN IP (e.g., `192.168.1.42`). Both devices must be on the same Wi-Fi network
+- **Development (Android emulator)**: Connects to `10.0.2.2:3300` automatically (the emulator's gateway to the host machine)
+- **Production**: Connects to `muddown.com` (configured via `extra.serverUrl` in `app.json`)
 
 ## Troubleshooting
 
 ### Can't connect in Expo Go
 
-Make sure your phone and development machine are on the same Wi-Fi network. The app connects to `localhost` which resolves to your dev machine only over LAN.
+On a physical phone, `localhost` / `127.0.0.1` refers to the phone itself, not your development machine. You must update `DEV_HOST` in `apps/mobile/src/constants.ts` to your machine's LAN IP (e.g., `192.168.1.5`) and ensure both your phone and dev machine are on the same Wi-Fi network. Find your LAN IP with `ipconfig getifaddr en0` (macOS) or `hostname -I` (Linux).
 
 ### OAuth login doesn't redirect back
 

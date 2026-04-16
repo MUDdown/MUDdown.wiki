@@ -72,12 +72,13 @@ The game server (Node.js + `ws` on port 3300):
 Framework-agnostic client library:
 - `MUDdownConnection` — WebSocket connection with auto-reconnect
 - `renderMuddown()` — MUDdown-to-HTML renderer
+- `renderTerminal()` — MUDdown-to-ANSI renderer (themed, width-aware, with link modes)
 - `CommandHistory` — input history with up/down navigation
 - `resolveGameLink()` — click handler for game links
 - Inventory, hints, and link state management
 
 ### `packages/mcp`
-Model Context Protocol bridge — exposes 16 structured tools (look, go, examine, get, drop, inventory, equip, unequip, use, talk, attack, say, combine, lore, available_actions, game_command) and 5 read-only resources so AI agents can play the game through typed MCP interfaces. See [MCP Integration](MCP-Integration) for the full tool reference.
+Model Context Protocol bridge. Exposes 16 structured tools (look, go, examine, get, drop, inventory, equip, unequip, use, talk, attack, say, combine, lore, available_actions, game_command) and 5 read-only resources so AI agents can play the game through typed MCP interfaces. See [MCP Integration](MCP-Integration) for the full tool reference.
 
 ### `apps/website`
 Astro 4 static site:

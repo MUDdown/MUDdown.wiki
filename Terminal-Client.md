@@ -21,14 +21,14 @@ The architecture follows two principles:
 
 1. **The renderer is a pure function.** `renderTerminal(muddown, options)` takes a MUDdown string and returns a styled string plus an array of numbered links. It never writes to stdout. This makes it testable, reusable by the future telnet bridge, and decoupled from any I/O framework.
 
-2. **The CLI app is a thin host.** `apps/terminal/src/main.ts` wires the renderer to Node's `readline` for input and `process.stdout` for output, using `MUDdownConnection` for WebSocket communication.
+2. **The CLI app is a thin host.** `apps/terminal/src/main.ts` wires the renderer to Node's `readline` for input and `process.stdout` for output, using `MUDdownConnection` for WebSocket communication. It also implements the interactive startup wizard, shell mode, and browser-based OAuth login.
 
 ### Dependencies
 
 | Package | Purpose |
 |---------|---------|
-| `@muddown/client` | `renderTerminal()`, `MUDdownConnection`, `CommandHistory`, `parseHintBlock` |
-| `@muddown/shared` | `ServerMessage`, wire protocol types |
+| `@muddown/client` | `renderTerminal()`, `MUDdownConnection`, `CommandHistory` |
+| `@muddown/shared` | `ServerMessage`, wire protocol types, `CHARACTER_CLASSES` |
 | `chalk` (v5) | ANSI color output (ESM) |
 | `ws` | Node.js WebSocket client (assigned to `globalThis.WebSocket` for `MUDdownConnection`) |
 
@@ -135,3 +135,39 @@ The `display()` helper clears the current readline prompt line (`\r\x1b[K`), pri
 ### Terminal Resize
 
 The `stdout.on("resize")` handler updates the column width so subsequent renders wrap to the new terminal size.
+
+## Startup Wizard & Auth Flow
+
+When `--server` is not provided, `main.ts` runs an interactive startup wizard before connecting. If `--server` is given, the wizard is skipped entirely.
+
+### Game Directory
+
+The wizard fetches `GET {httpBase}/api/games` and presents a numbered list of servers with certification status. The user picks a server or enters a custom URL. If the fetch fails, the client defaults to `wss://muddown.com/ws`.
+
+### Browser-Based OAuth Login
+
+The login flow avoids manual token copy/paste:
+
+1. Generate a random `nonce` via `crypto.randomUUID()`.
+2. Open the user's browser to `{httpBase}/auth/login?provider={provider}&login_nonce={nonce}` using platform-specific commands (`open` on macOS, `xdg-open` on Linux, `cmd /c start` on Windows).
+3. Poll `GET {httpBase}/auth/token-poll?nonce={nonce}` every 2 seconds (up to 60 attempts).
+4. On `200`, extract the session token. On `202`, keep polling. On failure, fall back to guest.
+5. Fetch characters, allow selection or creation, then exchange the session token for a short-lived WebSocket ticket via `GET /auth/ws-ticket`.
+
+The nonce ties the browser session to the terminal instance without exposing the token in the URL bar.
+
+### Character Creation
+
+If the user has no characters (or chooses to create one), the wizard prompts for a name and a class (from `CHARACTER_CLASSES` in `@muddown/shared`), then calls `POST /auth/create-character`.
+
+## Client Modes
+
+The terminal client operates in two modes, tracked by a `mode` variable:
+
+### Game Mode (`mode = "game"`)
+
+Active while a WebSocket connection is open. Input is sent to the server as commands. Client-side commands (`/inventory`, `legend`, `quit`) are intercepted before sending. In `numbered` link mode, numeric input activates the corresponding link shortcut.
+
+### Shell Mode (`mode = "shell"`)
+
+Entered when the connection closes without auto-reconnect (e.g., after `quit`, or if max reconnect attempts are exhausted). The prompt changes to `muddown> `. Shell commands (`games`, `connect`, `reconnect`, `help`, `version`, `clear`, `quit`) are handled locally. If a session token exists, `reconnect` automatically fetches a fresh ws-ticket before connecting.

@@ -69,7 +69,7 @@ Tools let the agent take actions in the game:
 | `talk` | `{ npc, message? }` | Talk to an NPC (optional freeform message for LLM dialogue) |
 | `attack` | `{ target }` | Attack an NPC (initiates combat) |
 | `say` | `{ message }` | Say something aloud in the room |
-| `lore` | `{ question }` | Ask about game world lore (RAG-powered) |
+| `lore` | `{ question }` | Ask about game world lore (Retrieval-Augmented Generation) |
 
 ### Fallback
 
@@ -83,7 +83,7 @@ Tools let the agent take actions in the game:
 2. It sends `look` and `help` to prefetch initial state
 3. The MCP server starts on stdio, waiting for tool calls
 4. Each tool call translates to a game command sent over WebSocket
-5. The bridge parses server responses (MUDdown markup) and updates cached state
+5. The bridge parses server responses ([MUDdown markup](MUDdown-Format) — the server's structured Markdown format for rooms, events, and game output) and updates cached state
 6. Resources reflect the latest game state
 
 ### State Tracking

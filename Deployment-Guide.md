@@ -63,8 +63,10 @@ sudo apt update && sudo apt install -y nginx certbot python3-certbot-nginx nodej
 git clone https://github.com/MUDdown/MUDdown.git /opt/muddown
 cd /opt/muddown
 npm install
-npx turbo run build
+npx turbo run build --filter='!@muddown/desktop'
 ```
+
+> **Note:** `@muddown/desktop` is excluded because its build requires the Rust/Tauri toolchain. The desktop app has its own [CI workflow](Desktop-Client#ci-build-matrix).
 
 ### 3. Environment File
 

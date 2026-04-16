@@ -34,7 +34,7 @@ MUDdown reimagines Multi-User Dungeons for the modern era by replacing ANSI esca
 | [Wire Protocol](Wire-Protocol) | Message types, envelopes, and link schemes |
 | [MUDdown Format](MUDdown-Format) | Container blocks, frontmatter, and sections |
 | [LLM Integration](LLM-Integration) | Dynamic descriptions, NPC dialogue, hints, and lore RAG |
-| [MCP Integration](MCP-Integration) | AI agent tools, resources, and bridge architecture |
+| [MCP Integration](MCP-Integration) | Model Context Protocol — AI agent tools, resources, and bridge architecture |
 | [Deployment Guide](Deployment-Guide) | Server setup, nginx, systemd, TLS, and environment variables |
 | [Contributing](Contributing) | DCO, branch conventions, testing, and PR workflow |
 | [Desktop Client](Desktop-Client) | Tauri v2 architecture, CI build matrix, auto-updater, and CSP |

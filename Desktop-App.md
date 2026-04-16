@@ -75,17 +75,17 @@ When enabled, the app checks for updates automatically and verifies their authen
 | Inventory & equipment | ✓ | ✓ | ✓ | ✓ |
 | Command history | ✓ | ✓ | ✓ | ✓ |
 | Clickable game links | ✓ | ✓ | ✓ | ✓ (osc8) |
-| OAuth login | ✓ | ✓ | ✓ | via `--token` |
+| OAuth login | ✓ | ✓ | ✓ | ✓ (--token) |
 | AI hints | ✓ | ✓ | ✓ | ✓ |
 | Native menu bar | — | ✓ | — | — |
 | System tray | — | ✓ | — | — |
 | OS notifications | — | ✓ | ✓ | — |
 | Persistent window state | — | ✓ | — | — |
-| Auto-updates | — | ✓ | via store | — |
+| Auto-updates | — | ✓ | ✓ (store) | — |
 | Offline install | — | ✓ | ✓ | — |
 | ANSI colors | — | — | — | ✓ |
 | Numbered link shortcuts | — | — | — | ✓ |
-| Keyboard shortcuts | ✓ | ✓ + native | ✓ | ✓ |
+| Keyboard shortcuts | ✓ | ✓ (native) | ✓ | ✓ |
 
 ## Connecting to a Server
 

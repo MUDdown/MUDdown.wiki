@@ -87,12 +87,19 @@ For local development, use `http://localhost:3300/auth/callback` as the callback
 
 The desktop app cannot use cookies (Tauri webview has a separate cookie jar), so it uses **token polling with deep link fallback**:
 
-1. App generates a random `loginNonce` and opens the system browser
+1. App generates a cryptographically random `loginNonce` (UUID) and opens the system browser
 2. Player authenticates in the browser (same OAuth flow as web)
 3. Server stores the session token keyed by the nonce
-4. App polls `GET /auth/token-poll?nonce=...` every 1.5s (IP-bound, one-time retrieval)
+4. App polls `GET /auth/token-poll?nonce=...` every 1.5s — the server returns the token exactly once (one-time retrieval), then deletes the entry
 5. Alternatively, the server's relay page triggers a `muddown://auth/callback?token=...` deep link
 6. Token is stored via `tauri-plugin-store` and used as a Bearer token for all requests
+
+**Security model:**
+- **Nonce secrecy** is the primary protection — the UUID is cryptographically random and known only to the app instance that generated it
+- **One-time retrieval** — the token is deleted from the server after the first successful poll, preventing replay
+- **Short TTL** — nonce entries expire after 10 minutes (cleanup runs every 5 minutes)
+- **IP check** (defense-in-depth) — the server compares the poller's IP to the one that initiated the login. Note: this is a supplementary check, not a reliable security boundary, since VPNs, NAT, and shared IPs can cause legitimate mismatches. The nonce and one-time retrieval are the load-bearing protections
+- **Future improvement** — server-side rate limiting per nonce (e.g., max 5 poll attempts per minute) would further mitigate brute-force guessing, though the 122-bit entropy of a UUID v4 makes this largely theoretical
 
 See [Desktop Client — OAuth Login Flow](Desktop-Client#oauth-login-flow) for full details.
 

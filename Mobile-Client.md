@@ -130,4 +130,4 @@ For physical device testing, see the [mobile-testing skill](https://github.com/M
 
 ## Testing
 
-The mobile app does not have its own test suite. Game logic is tested via `@muddown/client` (122 tests) and `@muddown/server` (535 tests). Device testing is done manually via Expo Go and iOS Simulator — see the mobile-testing skill for the full procedure.
+The mobile app does not have its own test suite. Game logic is covered by the `@muddown/client` and `@muddown/server` test suites (run `npx turbo run test` from the repo root). Device testing is done manually via Expo Go and iOS Simulator — see the mobile-testing skill for the full procedure.
