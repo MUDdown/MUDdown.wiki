@@ -17,7 +17,8 @@ MUDdown/
 ├── apps/
 │   ├── website/    — Astro site: landing, spec, login, play client
 │   ├── mobile/     — Expo React Native app (iOS/Android)
-│   └── desktop/    — Tauri v2 desktop app (macOS, Windows, Linux)
+│   ├── desktop/    — Tauri v2 desktop app (macOS, Windows, Linux)
+│   └── terminal/   — Node.js CLI client (ANSI output, readline)
 └── turbo.json      — Build orchestration
 ```
 
@@ -30,6 +31,7 @@ client  ──→  shared
 mcp     ──→  shared
 mobile  ──→  client, shared
 desktop ──→  client, shared
+terminal──→  client, shared
 website ──→  spec (reads Markdown at build time)
 ```
 
@@ -75,7 +77,7 @@ Framework-agnostic client library:
 - Inventory, hints, and link state management
 
 ### `packages/mcp`
-Model Context Protocol bridge — exposes game state as MCP resources (`muddown://room/current`, etc.) so AI tools can inspect and interact with the game.
+Model Context Protocol bridge — exposes 16 structured tools (look, go, examine, get, drop, inventory, equip, unequip, use, talk, attack, say, combine, lore, available_actions, game_command) and 5 read-only resources so AI agents can play the game through typed MCP interfaces. See [MCP Integration](MCP-Integration) for the full tool reference.
 
 ### `apps/website`
 Astro 4 static site:
@@ -85,10 +87,13 @@ Astro 4 static site:
 - Privacy policy, licenses, games directory
 
 ### `apps/mobile`
-Expo React Native app for iOS and Android. Consumes `@muddown/client` for rendering and connection. Includes character creation, inventory, and OAuth login.
+Expo React Native app for iOS and Android. Consumes `@muddown/client` for rendering and connection. Includes character creation, inventory, and OAuth login via bearer tokens and `expo-secure-store`. See [Mobile Client](Mobile-Client) for architecture details.
 
 ### `apps/desktop`
 Tauri v2 desktop app for macOS, Windows, and Linux. Rust backend provides native menu bar, system tray, OS notifications, and window state persistence. The webview frontend consumes `@muddown/client` for game rendering and connection. Features auto-updater with Ed25519 signature verification and GitHub Actions CI for cross-platform builds (.dmg, .msi, .AppImage/.deb). See [Desktop Client](Desktop-Client) for full details on architecture, CI, and updater configuration.
+
+### `apps/terminal`
+Node.js CLI client for playing MUDdown from the terminal. Renders MUDdown markup as ANSI-styled text using `renderTerminal()` from `@muddown/client`. Features readline input with command history, three link rendering modes (OSC 8 hyperlinks, numbered shortcuts, plain text), auto-reconnect, and inventory display. See [Terminal Client](Terminal-Client) for architecture and renderer API details.
 
 ## Build Commands
 

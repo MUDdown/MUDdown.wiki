@@ -87,7 +87,7 @@ All LLM output is **sanitized** before delivery to prevent injection:
 - Leading `#` headings are neutralized (prevents fake section headers)
 - Newlines are collapsed to spaces (for single-line outputs)
 
-This is handled by `sanitizeRoomDescription()` in `packages/server/src/helpers.ts`.
+This is handled by `sanitizeRoomDescription()` in `packages/server/src/helpers.ts`. The `buildNarrativeImpression()` helper in the same file wraps the sanitized text in a blockquote format (prefixing each line with `> `) for delivery as a `type: "narrative"` message.
 
 ## Adding LLM to an NPC
 

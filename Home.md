@@ -21,6 +21,8 @@ MUDdown reimagines Multi-User Dungeons for the modern era by replacing ANSI esca
 | [NPC Directory](NPC-Directory) | Characters you'll meet and where to find them |
 | [Combat Guide](Combat-Guide) | How fighting works, stats, fleeing, and respawns |
 | [Desktop App](Desktop-App) | Install the native app, features, and keyboard shortcuts |
+| [Mobile App](Mobile-App) | Play on iOS/Android via Expo, authentication, and troubleshooting |
+| [Terminal App](Terminal-App) | Play from the command line with ANSI colors and link shortcuts |
 | [FAQ](FAQ) | Frequently asked questions and troubleshooting |
 
 ## For Developers
@@ -32,7 +34,10 @@ MUDdown reimagines Multi-User Dungeons for the modern era by replacing ANSI esca
 | [Wire Protocol](Wire-Protocol) | Message types, envelopes, and link schemes |
 | [MUDdown Format](MUDdown-Format) | Container blocks, frontmatter, and sections |
 | [LLM Integration](LLM-Integration) | Dynamic descriptions, NPC dialogue, hints, and lore RAG |
+| [MCP Integration](MCP-Integration) | AI agent tools, resources, and bridge architecture |
 | [Deployment Guide](Deployment-Guide) | Server setup, nginx, systemd, TLS, and environment variables |
 | [Contributing](Contributing) | DCO, branch conventions, testing, and PR workflow |
 | [Desktop Client](Desktop-Client) | Tauri v2 architecture, CI build matrix, auto-updater, and CSP |
+| [Mobile Client](Mobile-Client) | Expo React Native architecture, auth flow, and Metro config |
+| [Terminal Client](Terminal-Client) | Terminal renderer, CLI app architecture, themes, and link modes |
 | [OAuth Setup](OAuth-Setup) | Configuring GitHub, Google, Microsoft, and Discord providers |

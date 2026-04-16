@@ -68,22 +68,24 @@ When enabled, the app checks for updates automatically and verifies their authen
 
 ## Feature Comparison
 
-| Feature | Web | Desktop | Mobile |
-|---------|:---:|:-------:|:------:|
-| Play the game | ✓ | ✓ | ✓ |
-| Character creation | ✓ | ✓ | ✓ |
-| Inventory & equipment | ✓ | ✓ | ✓ |
-| Command history | ✓ | ✓ | ✓ |
-| Clickable game links | ✓ | ✓ | ✓ |
-| OAuth login | ✓ | ✓ | ✓ |
-| AI hints | ✓ | ✓ | ✓ |
-| Native menu bar | — | ✓ | — |
-| System tray | — | ✓ | — |
-| OS notifications | — | ✓ | ✓ |
-| Persistent window state | — | ✓ | — |
-| Auto-updates | — | ✓ | via store |
-| Offline install | — | ✓ | ✓ |
-| Keyboard shortcuts | ✓ | ✓ + native | ✓ |
+| Feature | Web | Desktop | Mobile | Terminal |
+|---------|:---:|:-------:|:------:|:--------:|
+| Play the game | ✓ | ✓ | ✓ | ✓ |
+| Character creation | ✓ | ✓ | ✓ | — |
+| Inventory & equipment | ✓ | ✓ | ✓ | ✓ |
+| Command history | ✓ | ✓ | ✓ | ✓ |
+| Clickable game links | ✓ | ✓ | ✓ | ✓ (osc8) |
+| OAuth login | ✓ | ✓ | ✓ | via `--token` |
+| AI hints | ✓ | ✓ | ✓ | ✓ |
+| Native menu bar | — | ✓ | — | — |
+| System tray | — | ✓ | — | — |
+| OS notifications | — | ✓ | ✓ | — |
+| Persistent window state | — | ✓ | — | — |
+| Auto-updates | — | ✓ | via store | — |
+| Offline install | — | ✓ | ✓ | — |
+| ANSI colors | — | — | — | ✓ |
+| Numbered link shortcuts | — | — | — | ✓ |
+| Keyboard shortcuts | ✓ | ✓ + native | ✓ | ✓ |
 
 ## Connecting to a Server
 

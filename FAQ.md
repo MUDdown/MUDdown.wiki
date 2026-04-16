@@ -3,7 +3,7 @@
 ## General
 
 **What is MUDdown?**
-MUDdown is a modern text-based multiplayer game (MUD) that uses an extended Markdown format for all game output. It's playable in a web browser, on mobile, and eventually via desktop app and traditional telnet.
+MUDdown is a modern text-based multiplayer game (MUD) that uses an extended Markdown format for all game output. It's playable in a web browser, on mobile, via a native desktop app, and from the terminal.
 
 **Is it free?**
 Yes. MUDdown is MIT-licensed open source software. Playing is free, and contributing is welcome.
@@ -60,4 +60,4 @@ See the [Contributing](Contributing) wiki page and the [CONTRIBUTING.md](https:/
 Absolutely! See [Adding Content](Adding-Content) for how to create new game content.
 
 **What's the tech stack?**
-TypeScript, Node.js, WebSocket (`ws`), Astro, Expo/React Native, SQLite, and Vercel AI SDK with Claude. See [Architecture Overview](Architecture-Overview) for the full breakdown.
+TypeScript, Node.js, WebSocket (`ws`), Astro, Expo/React Native, Tauri v2, SQLite, chalk, and Vercel AI SDK with Claude. See [Architecture Overview](Architecture-Overview) for the full breakdown.

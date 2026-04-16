@@ -72,6 +72,8 @@ For local development, use `http://localhost:3300/auth/callback` as the callback
 
 ## How It Works
 
+### Web Browser
+
 1. Player clicks a login button on the `/login` page
 2. Browser redirects to the provider's authorization endpoint
 3. Player authenticates and grants access
@@ -80,6 +82,31 @@ For local development, use `http://localhost:3300/auth/callback` as the callback
 6. Server fetches the user profile (ID, email, display name)
 7. A session is created (stored in SQLite) and a session cookie is set
 8. Player can now create characters and save progress
+
+### Desktop App
+
+The desktop app cannot use cookies (Tauri webview has a separate cookie jar), so it uses **token polling with deep link fallback**:
+
+1. App generates a random `loginNonce` and opens the system browser
+2. Player authenticates in the browser (same OAuth flow as web)
+3. Server stores the session token keyed by the nonce
+4. App polls `GET /auth/token-poll?nonce=...` every 1.5s (IP-bound, one-time retrieval)
+5. Alternatively, the server's relay page triggers a `muddown://auth/callback?token=...` deep link
+6. Token is stored via `tauri-plugin-store` and used as a Bearer token for all requests
+
+See [Desktop Client — OAuth Login Flow](Desktop-Client#oauth-login-flow) for full details.
+
+### Mobile App
+
+The mobile app uses **Expo's system browser** with a deep link redirect:
+
+1. App opens `{server}/auth/login?redirect_uri=muddown://auth` in a system browser
+2. Player authenticates (same OAuth flow as web)
+3. Server redirects to `muddown://auth?token=...`
+4. App extracts the token and stores it in `expo-secure-store`
+5. Token is used as a Bearer token for all requests
+
+See [Mobile Client — Authentication Flow](Mobile-Client#authentication-flow) for full details.
 
 ## Login Page
 

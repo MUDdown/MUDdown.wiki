@@ -9,8 +9,15 @@ Welcome to **MUDdown** — a modern text-based adventure set in the fantasy worl
 2. You'll connect automatically and land in the Town Square
 
 ### Mobile App
-1. Download the MUDdown app (iOS/Android via Expo)
-2. Launch and connect to the server
+1. Install **Expo Go** on your phone ([iOS](https://apps.apple.com/app/expo-go/id982107779) / [Android](https://play.google.com/store/apps/details?id=host.exp.exponent))
+2. Clone the repo and run `cd apps/mobile && npm start`
+3. Scan the QR code with Expo Go to launch
+4. See [Mobile App](Mobile-App) for details and troubleshooting
+
+### Terminal
+1. Clone the [MUDdown repository](https://github.com/MUDdown/MUDdown) and build with `npm install && npx turbo run build --filter=@muddown/terminal...`
+2. Run `cd apps/terminal && npm start` (or `node dist/main.js --server ws://localhost:3300/ws` for local)
+3. See [Terminal App](Terminal-App) for CLI options and link modes
 
 ## Creating an Account
 

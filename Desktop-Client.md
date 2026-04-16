@@ -14,6 +14,7 @@ apps/desktop/
 │   ├── src/lib.rs           # Menu bar, system tray, Tauri commands
 │   ├── Cargo.toml           # Rust dependencies (tauri, plugins)
 │   ├── tauri.conf.json      # App config, CSP, updater settings
+│   ├── Entitlements.plist   # macOS hardened runtime entitlements
 │   ├── build.rs             # Tauri build script
 │   └── icons/               # App icons (PNG, ICO, ICNS)
 ├── vite.config.ts           # Vite bundler config (port 1420)
@@ -77,6 +78,8 @@ The GitHub Actions workflow (`.github/workflows/desktop-build.yml`) builds on ev
 | `windows-latest` | `x86_64-pc-windows-msvc` | `.msi` |
 
 The workflow uses `Swatinem/rust-cache@v2` to cache Rust dependencies per target. Build artifacts are uploaded via `actions/upload-artifact@v4`. On `main` branch pushes, a release job downloads all artifacts for potential GitHub Release creation.
+
+macOS builds include an Apple notarization verification step (`xcrun stapler validate`) that runs when Apple secrets are configured. The step gracefully skips when `APPLE_ID` is absent, so unsigned development builds are unaffected.
 
 ### Code Signing
 
@@ -144,3 +147,36 @@ The desktop app's Content Security Policy (`tauri.conf.json` → `app.security.c
 - `style-src`: Google Fonts (Inter, JetBrains Mono) + `unsafe-inline` (required for Tauri webview)
 - `font-src`: Google Fonts CDN
 - `img-src`: `self` + `data:` URIs
+
+## OAuth Login Flow
+
+The desktop app uses a **browser-based OAuth flow with token polling**, different from the web client's cookie-based approach.
+
+### How it works
+
+1. User clicks a provider button (GitHub, Google, Microsoft, or Discord)
+2. The app generates a random `loginNonce` (UUID) and opens the system browser to:
+   `{server}/auth/login?provider=...&redirect_uri=muddown://auth/callback&login_nonce=...`
+3. User authenticates in the browser
+4. The server renders an **HTML relay page** (not a raw 302) that attempts a `muddown://auth/callback?token=...` deep link with a clickable fallback
+5. **Two competing return paths** — whichever completes first wins:
+   - **Deep link**: Tauri's `onOpenUrl` handler catches `muddown://auth/callback?token=...` and saves the token
+   - **Token polling**: The app polls `GET /auth/token-poll?nonce=...` every 1.5 seconds. The server returns the token once the OAuth flow completes (one-time retrieval, IP-bound)
+6. Token is stored in `auth.json` via `tauri-plugin-store`
+7. Subsequent requests use `Authorization: Bearer {token}` headers
+
+### Why token polling?
+
+During development (`tauri dev`), the app runs in a webview at `localhost:1420` — not from an installed `.app` bundle. Custom URI schemes (`muddown://`) are only registered when the app is properly installed. Token polling provides a reliable fallback that works in all environments.
+
+### Security
+
+- The `loginNonce` is a cryptographic UUID known only to the app instance
+- Token polling is **IP-bound**: the poller's IP must match the IP that initiated the login
+- Tokens are **one-time retrieval**: the entry is deleted after the first successful poll
+- Nonce entries expire after 10 minutes
+- The relay page sends `Cache-Control: no-store` to prevent token caching
+
+### Session resume
+
+On launch, the app calls `loadToken()` from the Tauri store. If a valid token exists, it skips the login screen and resumes the previous session.

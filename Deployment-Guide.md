@@ -126,7 +126,7 @@ wscat -c wss://muddown.com/ws
 
 GitHub Actions handles build, test, and deploy on push to `main`. The workflow:
 1. Install dependencies
-2. Build all packages
+2. Build all packages (excluding `@muddown/desktop`, which requires Rust/Tauri and has its own CI workflow)
 3. Run all tests
 4. Deploy to the production server (if on `main`)
 

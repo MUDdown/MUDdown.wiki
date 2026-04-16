@@ -66,6 +66,7 @@ cd packages/server && npx vitest run tests/find-item.test.ts
 - **World data tests** use temporary fixture directories (via `mkdtempSync`)
 - **World integrity** is validated by `world-integrity.test.ts` (bidirectional exits, cross-references)
 - Test files cover a single concern, one file per topic
+- **Test count**: The features page (`apps/website/src/pages/features.astro`) displays the total test count. After adding or removing tests, run `npx turbo run test` and update the count to match the sum of all passing tests
 
 ## TypeScript Conventions
 
