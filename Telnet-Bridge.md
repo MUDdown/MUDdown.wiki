@@ -1,20 +1,14 @@
 # Telnet Bridge
 
-MUDdown includes a **telnet bridge** that lets classic telnet clients connect to the MUDdown game server. The bridge acts as a TCP/TLS → WebSocket proxy, translating between the telnet protocol and MUDdown's JSON wire protocol.
+MUDdown includes a **telnet bridge** that lets classic telnet clients connect to the MUDdown game server. The bridge acts as a TLS → WebSocket proxy, translating between the telnet protocol and MUDdown's JSON wire protocol.
 
 ## Quick Start
 
-Connect from any telnet client:
-
-```bash
-telnet muddown.com 2323
-```
-
-Or with TLS (if the server has certificates configured):
+Connect from any TLS-capable client:
 
 ```bash
 # Using ncat with TLS
-ncat --ssl muddown.com 2324
+ncat --ssl muddown.com 2323
 ```
 
 ## Features
@@ -28,7 +22,7 @@ ncat --ssl muddown.com 2324
 | **Browser auth** | `login` command opens a browser URL for OAuth; the bridge polls for the token |
 | **Guest play** | Connect and play immediately without logging in |
 | **Character management** | Select or create characters after login |
-| **TLS support** | Optional TELNETS listener on port 2324 |
+| **TLS connections** | All connections are TLS-encrypted on port 2323 |
 | **Keepalive** | IAC NOP pings to detect dead connections |
 
 ## In-Bridge Commands
@@ -60,7 +54,7 @@ Typing the number executes the associated command (e.g., `go north`).
 The bridge is a standalone Node.js process in `packages/bridge/`:
 
 ```
-Telnet Client  ←→  TCP Socket  ←→  BridgeServer  ←→  WebSocket  ←→  Game Server
+Telnet Client  ←→  TLS Socket  ←→  BridgeServer  ←→  WebSocket  ←→  Game Server
                    (port 2323)     (per-session)      (ws://...)    (port 3300)
 ```
 
@@ -77,10 +71,9 @@ The bridge reads environment variables (or a `.env` file):
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `TELNET_PORT` | `2323` | TCP listen port |
-| `TELNET_TLS_PORT` | `2324` | TLS listen port (only if cert/key are set) |
-| `TELNET_TLS_CERT` | — | Path to TLS certificate file |
-| `TELNET_TLS_KEY` | — | Path to TLS private key file |
+| `BRIDGE_PORT` | `2323` | TLS listen port |
+| `TELNET_TLS_CERT` | — | Path to TLS certificate file (required) |
+| `TELNET_TLS_KEY` | — | Path to TLS private key file (required) |
 | `GAME_SERVER_URL` | `ws://localhost:3300/ws` | WebSocket URL of the MUDdown game server |
 | `TELNET_KEEPALIVE_MS` | `30000` | Keepalive interval in milliseconds |
 | `BRIDGE_SERVER_NAME` | `MUDdown` | Server name shown in the welcome banner |
@@ -99,17 +92,17 @@ sudo systemctl enable --now muddown-bridge
 
 ### Firewall
 
-Open port 2323 for telnet connections:
+Open port 2323 for TLS telnet connections:
 
 ```bash
-sudo ufw allow 2323/tcp comment "Telnet"
+sudo ufw allow 2323/tcp comment "Telnet TLS"
 ```
 
 ### Running manually
 
 ```bash
 cd packages/bridge
-GAME_SERVER_URL=ws://localhost:3300/ws npm start
+TELNET_TLS_CERT=/path/to/cert.pem TELNET_TLS_KEY=/path/to/key.pem GAME_SERVER_URL=ws://localhost:3300/ws npm start
 ```
 
 ## Development

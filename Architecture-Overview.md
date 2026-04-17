@@ -13,7 +13,7 @@ MUDdown/
 │   ├── server/     — WebSocket game server (Node.js + ws, port 3300)
 │   ├── client/     — Framework-agnostic client library
 │   ├── mcp/        — Model Context Protocol bridge
-│   └── bridge/     — Future telnet bridge (empty)
+│   └── bridge/     — TLS telnet bridge (proxy to WebSocket game server)
 ├── apps/
 │   ├── website/    — Astro site: landing, spec, login, play client
 │   ├── mobile/     — Expo React Native app (iOS/Android)
