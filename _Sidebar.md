@@ -10,6 +10,7 @@
 - [Desktop App](Desktop-App)
 - [Mobile App](Mobile-App)
 - [Terminal App](Terminal-App)
+- [Telnet Bridge](Telnet-Bridge)
 - [FAQ](FAQ)
 
 ### Developers
