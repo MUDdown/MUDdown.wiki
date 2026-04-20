@@ -75,6 +75,7 @@ The bridge reads environment variables (or a `.env` file):
 | `TELNET_TLS_CERT` | — | Path to TLS certificate file (required) |
 | `TELNET_TLS_KEY` | — | Path to TLS private key file (required) |
 | `GAME_SERVER_URL` | `ws://localhost:3300/ws` | WebSocket URL of the MUDdown game server |
+| `PUBLIC_BASE_URL` | _(derived from `GAME_SERVER_URL`)_ | Public HTTPS base URL shown to users in the browser login prompt (e.g. `https://muddown.com`). Set this when the bridge connects to the game server on `localhost` but users must reach it over the public domain. |
 | `TELNET_KEEPALIVE_MS` | `30000` | Keepalive interval in milliseconds |
 | `BRIDGE_SERVER_NAME` | `MUDdown` | Server name shown in the welcome banner |
 
