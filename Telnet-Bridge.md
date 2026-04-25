@@ -260,7 +260,7 @@ Static fields are configured via `MSSP_*` env vars (see [Configuration](#configu
 | `PORT`, `TLS`, `SSL` | `BRIDGE_PORT` (the bridge is TLS-only, so all three carry the same value) |
 | `UPTIME` | Bridge process start time in unix seconds |
 | `PLAYERS`, `AREAS`, `ROOMS`, `OBJECTS`, `MOBILES`, `HELPFILES`, `CLASSES`, `LEVELS` | Game server `GET /stats` (cached 30s) |
-| `FAMILY`, `GAMESYSTEM`, `INTERMUD`, `PUEBLO`, `XTERM 256 COLORS`, `MXP`, `MSP`, `MCP`, `MCCP`, `GMCP`, `MSDP`, `PAY TO PLAY`, `PAY FOR PERKS`, `HIRING BUILDERS`, `HIRING CODERS` | Static, set in `buildMsspVars` to match the StickMUD wiki example |
+| `FAMILY`, `GAMESYSTEM`, `INTERMUD`, `PUEBLO`, `ANSI`, `UTF-8`, `VT100`, `XTERM 256 COLORS`, `XTERM TRUE COLORS`, `MXP`, `MSP`, `MCP`, `MCCP`, `GMCP`, `MSDP`, `PAY TO PLAY`, `PAY FOR PERKS`, `HIRING BUILDERS`, `HIRING CODERS` | Static, set in `buildMsspVars`. `XTERM TRUE COLORS` is `1` because the bridge negotiates 24-bit color via TTYPE/COLORTERM. |
 
 If the `/stats` fetch fails or any field is missing/wrong-typed, the bridge advertises `-1` (MSSP's "unknown" sentinel) for that variable rather than silently zeroing it out. A failed fetch triggers a 5-second backoff so concurrent crawler requests do not pile up on a wedged game server.
 
