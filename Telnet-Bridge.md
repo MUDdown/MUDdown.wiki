@@ -15,12 +15,13 @@ ncat --ssl muddown.com 2323
 
 | Feature | Details |
 |---------|---------|
-| **Telnet protocol** | IAC negotiation: NAWS (window size), TTYPE (terminal type), ECHO, SGA |
+| **Telnet protocol** | IAC negotiation: NAWS (window size), TTYPE (terminal type), ECHO, SGA, NEW-ENVIRON, MSSP |
 | **ANSI detection** | Automatically detects ANSI-capable clients via TTYPE and renders in color |
 | **Plain text fallback** | Clients that don't report a terminal type get clean plain text output |
 | **Link modes** | `plain` (default: `North (go north)`), `numbered` (`North [1]`, type `1` to use), and `osc8-send` (auto-enabled for MUD clients that advertise the OSC 8 `send:` capability — see below) |
 | **Browser auth** | `login` command opens a browser URL for OAuth; the bridge polls for the token |
 | **OSC 8 hyperlinks** | When the client advertises `OSC_HYPERLINKS` via NEW-ENVIRON, the login URL is wrapped as a clickable OSC 8 hyperlink |
+| **MSSP** | Advertises [MUD Server Status Protocol](https://tintin.mudhalla.net/protocols/mssp/) variables (telnet option 70) so MUD listing crawlers can discover MUDdown — name, contact, codebase, genre, language, live player and world counts, etc. |
 | **`send:` game links** | When the client advertises `OSC_HYPERLINKS_SEND`, every MUDdown game link becomes a native clickable action (supported by Mudlet, Fado, MudForge) |
 | **Tooltips & menus** | Per-scheme tooltip text and right-click menu of related actions, gated on `OSC_HYPERLINKS_TOOLTIP` / `OSC_HYPERLINKS_MENU` |
 | **Guest play** | Connect and play immediately without logging in |
@@ -81,6 +82,32 @@ The bridge reads environment variables (or a `.env` file):
 | `PUBLIC_BASE_URL` | _(derived from `GAME_SERVER_URL`)_ | Public HTTPS base URL shown to users in the browser login prompt (e.g. `https://muddown.com`). Set this when the bridge connects to the game server on `localhost` but users must reach it over the public domain. |
 | `TELNET_KEEPALIVE_MS` | `30000` | Keepalive interval in milliseconds |
 | `BRIDGE_SERVER_NAME` | `MUDdown` | Server name shown in the welcome banner |
+
+### MSSP variables
+
+The bridge advertises a fixed set of MSSP variables matching the [Mudlet wiki StickMUD example](https://wiki.mudlet.org/w/Manual:Supported_Protocols#MSSP). All static fields default to the canonical MUDdown deployment and are overridable via env vars; live counts (`PLAYERS`, `ROOMS`, `OBJECTS`, …) are pulled from the game server's `/stats` endpoint with a 30-second cache.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `MSSP_NAME` | `BRIDGE_SERVER_NAME` (then `MUDdown`) | MSSP `NAME` |
+| `MSSP_HOSTNAME` | `muddown.com` | MSSP `HOSTNAME` |
+| `MSSP_CONTACT` | `support@muddown.com` | Operator email |
+| `MSSP_WEBSITE` | `https://muddown.com` | Public site |
+| `MSSP_ICON` | `https://muddown.com/favicon.ico` | Listing icon |
+| `MSSP_DISCORD` | _MUDdown Discord invite_ | Community link |
+| `MSSP_LANGUAGE` | `English` | Primary in-game language |
+| `MSSP_LOCATION` | `United States of America` | Hosting location |
+| `MSSP_CREATED` | `2026` | Year the MUD was created |
+| `MSSP_CODEBASE` | `MUDdown` | Codebase name |
+| `MSSP_GENRE` | `Fantasy` | Primary genre |
+| `MSSP_SUBGENRE` | `Medieval Fantasy` | Subgenre |
+| `MSSP_GAMEPLAY` | `Hack and Slash` | Gameplay style |
+| `MSSP_STATUS` | `Alpha` | `Alpha` / `Beta` / `Live` |
+| `MSSP_MINIMUM_AGE` | `13` | Minimum recommended age |
+
+Live MSSP fields (`PLAYERS`, `UPTIME`, `AREAS`, `ROOMS`, `OBJECTS`, `MOBILES`, `HELPFILES`, `CLASSES`, `LEVELS`) are not configurable — they are pulled from the game server's authoritative `GET /stats` JSON. If a `/stats` fetch fails, the bridge serves the last successful snapshot or `-1` (MSSP's "unknown" sentinel) and applies a 5-second backoff so a wedged game server is not hammered by crawler traffic.
+
+For a complete `.env` reference with all of the above, see `packages/bridge/.env.example`.
 
 ## Deployment
 
@@ -207,3 +234,36 @@ Even on a fully-capable client a player can fall back to the simpler forms with 
 - `linkmode plain` — `North (go north)`, type the command manually
 
 The override persists for the session.
+
+## MSSP — MUD Server Status Protocol
+
+The bridge implements [MSSP](https://tintin.mudhalla.net/protocols/mssp/) (telnet option 70) so MUD listing crawlers (TMC, Mudlet's MUD list, etc.) can discover MUDdown without needing a custom scraper. The variable set mirrors the [Mudlet wiki StickMUD example](https://wiki.mudlet.org/w/Manual:Supported_Protocols#MSSP) exactly — no custom keys are advertised.
+
+### Handshake
+
+```
+server: IAC WILL MSSP
+client: IAC DO MSSP
+server: IAC SB MSSP (MSSP_VAR <name> MSSP_VAL <value>)* IAC SE
+```
+
+A client that does not implement MSSP responds with `IAC DONT MSSP` (or simply ignores the offer) and the bridge moves on. Crawlers that send `IAC DO MSSP` without ever sending `WILL` first are also handled.
+
+### Variables
+
+Static fields are configured via `MSSP_*` env vars (see [Configuration](#configuration) above). Live fields are sourced from the game server's `GET /stats` endpoint:
+
+| Variable | Source |
+|----------|--------|
+| `NAME`, `HOSTNAME`, `CONTACT`, `WEBSITE`, `ICON`, `DISCORD`, `LANGUAGE`, `LOCATION`, `CREATED`, `CODEBASE`, `GENRE`, `SUBGENRE`, `GAMEPLAY`, `STATUS`, `MINIMUM AGE` | `MSSP_*` env vars |
+| `IP` | DNS lookup of `MSSP_HOSTNAME` at startup (omitted if lookup fails or times out after 5s) |
+| `PORT`, `TLS`, `SSL` | `BRIDGE_PORT` (the bridge is TLS-only, so all three carry the same value) |
+| `UPTIME` | Bridge process start time in unix seconds |
+| `PLAYERS`, `AREAS`, `ROOMS`, `OBJECTS`, `MOBILES`, `HELPFILES`, `CLASSES`, `LEVELS` | Game server `GET /stats` (cached 30s) |
+| `FAMILY`, `GAMESYSTEM`, `INTERMUD`, `PUEBLO`, `XTERM 256 COLORS`, `MXP`, `MSP`, `MCP`, `MCCP`, `GMCP`, `MSDP`, `PAY TO PLAY`, `PAY FOR PERKS`, `HIRING BUILDERS`, `HIRING CODERS` | Static, set in `buildMsspVars` to match the StickMUD wiki example |
+
+If the `/stats` fetch fails or any field is missing/wrong-typed, the bridge advertises `-1` (MSSP's "unknown" sentinel) for that variable rather than silently zeroing it out. A failed fetch triggers a 5-second backoff so concurrent crawler requests do not pile up on a wedged game server.
+
+### Verifying MSSP
+
+Use a telnet client that supports MSSP, or test with a small script that sends `IAC DO MSSP` and parses the response. The [Mudlet MSSP debug guide](https://wiki.mudlet.org/w/Manual:Supported_Protocols#Debugging) is a good starting point.
