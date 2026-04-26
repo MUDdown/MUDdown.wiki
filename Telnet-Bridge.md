@@ -19,8 +19,8 @@ ncat --ssl muddown.com 2323
 | **ANSI detection** | Automatically detects ANSI-capable clients via TTYPE and renders in color |
 | **Plain text fallback** | Clients that don't report a terminal type get clean plain text output |
 | **Link modes** | `plain` (default: `North (go north)`), `numbered` (`North [1]`, type `1` to use), and `osc8-send` (auto-enabled for MUD clients that advertise the OSC 8 `send:` capability — see below) |
-| **Browser auth** | `login` command opens a browser URL for OAuth; the bridge polls for the token |
-| **OSC 8 hyperlinks** | When the client advertises `OSC_HYPERLINKS` via NEW-ENVIRON, the login URL is wrapped as a clickable OSC 8 hyperlink |
+| **Browser auth** | After connecting, choose login or guest from the startup menu; OAuth completes in your browser and the bridge polls for the token. Login times out after 2 minutes with a retry prompt. |
+| **OSC 8 hyperlinks** | When the client advertises `OSC_HYPERLINKS` via NEW-ENVIRON, the login URL is wrapped as a clickable OSC 8 hyperlink. Clicking a provider in the picker auto-advances the session — no need to type the number afterwards. |
 | **MSSP** | Advertises [MUD Server Status Protocol](https://tintin.mudhalla.net/protocols/mssp/) variables (telnet option 70) so MUD listing crawlers can discover MUDdown — name, contact, codebase, genre, language, live player and world counts, etc. |
 | **`send:` game links** | When the client advertises `OSC_HYPERLINKS_SEND`, every MUDdown game link becomes a native clickable action (supported by Mudlet, Fado, MudForge) |
 | **Tooltips & menus** | Per-scheme tooltip text and right-click menu of related actions, gated on `OSC_HYPERLINKS_TOOLTIP` / `OSC_HYPERLINKS_MENU` |
@@ -35,10 +35,44 @@ These commands are handled locally by the bridge and are not sent to the game se
 
 | Command | Description |
 |---------|-------------|
+| `help` | List bridge commands |
 | `quit` / `exit` | Disconnect from the bridge |
-| `linkmode` | Toggle between `plain` and `numbered` link display modes |
+| `linkmode` | Toggle between `plain`, `numbered`, and `osc8-send` link display modes |
 | `legend` | Show a quick reference of MUDdown text formatting symbols |
 | `login` | Start browser-based OAuth login flow |
+
+## Startup Menu
+
+After telnet negotiation completes, the bridge presents a 3-option opening menu before connecting to the game server:
+
+```
+What would you like to do?
+  [1] Log in to an existing character
+  [2] Create a new character
+  [3] Play as a guest
+Choice [1]:
+```
+
+- **`[1]` and `[2]`** start the OAuth login flow (described below). On success, the bridge proceeds to character selection or creation.
+- **`[3]`** connects as a guest with an auto-generated name. No browser interaction required.
+- If login fails or times out, the bridge offers a retry prompt; typing `guest` falls back to guest play.
+
+### OAuth login flow
+
+When multiple providers are configured, the bridge shows a picker:
+
+```
+Login Provider:
+  [1] Discord
+  [2] GitHub
+  [3] Microsoft
+  [4] Google
+Provider [1]:
+```
+
+Provider names are displayed in their canonical casing. On clients that advertise `OSC_HYPERLINKS`, each provider name is a clickable OSC 8 hyperlink that opens the login URL directly. **Clicking any provider link auto-advances the session** — the bridge polls in parallel with the prompt, so the moment OAuth completes in your browser the bridge moves on to character selection automatically.
+
+If you'd rather type, just enter the number; the background poll is cancelled and the standard URL-then-poll flow runs as normal.
 
 ## Numbered Link Mode
 
@@ -142,7 +176,7 @@ TELNET_TLS_CERT=/path/to/cert.pem TELNET_TLS_KEY=/path/to/key.pem GAME_SERVER_UR
 # Build
 npx turbo run build --filter=@muddown/bridge...
 
-# Run tests (133 bridge unit tests)
+# Run tests (176 bridge unit tests)
 npx turbo run test --filter=@muddown/bridge
 
 # Dev mode
