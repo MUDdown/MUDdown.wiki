@@ -8,7 +8,18 @@ Welcome to **MUDdown** — a modern text-based adventure set in the fantasy worl
 1. Visit [muddown.com/play](https://muddown.com/play)
 2. You'll connect automatically and land in the Town Square
 
-> **Prerequisites (Mobile & Terminal):** [Node.js 18+](https://nodejs.org/) and npm are required. Mobile also requires **Expo Go** on your phone.
+### Desktop App (macOS, Windows, Linux)
+1. Visit [muddown.com/download](https://muddown.com/download) — the page auto-detects your OS and points at the latest signed installer
+2. Run the installer (DMG / MSI / AppImage / `.deb` / `.rpm`) and launch MUDdown
+3. Auto-updates apply on launch via signed Tauri updater bundles
+4. See [Desktop App](Desktop-App) for native menu, system tray, and signature verification
+
+### Telnet (any terminal client)
+1. Connect to <telnets://muddown.com:2323> with any TLS-capable telnet client (Mudlet, Fado, MudForge, `telnet-ssl`, etc.)
+2. Use the on-connect prompts to log in via your browser or play as a guest
+3. See [Telnet Bridge](Telnet-Bridge) for the full client compatibility matrix and OSC 8 hyperlink support
+
+> **Prerequisites (Mobile & Terminal CLI):** [Node.js 18+](https://nodejs.org/) and npm are required. Mobile also requires **Expo Go** on your phone.
 
 ### Mobile App
 1. Install **Expo Go** ([iOS](https://apps.apple.com/app/expo-go/id982107779) / [Android](https://play.google.com/store/apps/details?id=host.exp.exponent))

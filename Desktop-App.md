@@ -4,7 +4,16 @@ MUDdown has a native desktop app for **macOS**, **Windows**, and **Linux**. It p
 
 ## Download & Install
 
-Download the latest release from the [GitHub Releases page](https://github.com/MUDdown/MUDdown/releases).
+The easiest way is the [**Downloads page**](https://muddown.com/download) — it auto-detects your OS and links to the latest signed installer. You can also browse all assets on the [GitHub Releases page](https://github.com/MUDdown/MUDdown/releases).
+
+Direct permalinks (always resolve to the latest signed release):
+
+- macOS (Apple Silicon): <https://muddown.com/download/macos-arm64>
+- macOS (Intel): <https://muddown.com/download/macos-x64>
+- Windows: <https://muddown.com/download/windows>
+- Linux (AppImage): <https://muddown.com/download/linux-appimage>
+- Linux (Debian): <https://muddown.com/download/linux-deb>
+- Linux (RPM): <https://muddown.com/download/linux-rpm>
 
 | Platform | File | Install |
 |----------|------|---------|
@@ -13,6 +22,14 @@ Download the latest release from the [GitHub Releases page](https://github.com/M
 | Windows | `MUDdown_x.x.x_x64.msi` | Run the installer and follow the prompts |
 | Linux (AppImage) | `MUDdown_x.x.x_amd64.AppImage` | `chmod +x` and run directly |
 | Linux (Debian) | `MUDdown_x.x.x_amd64.deb` | `sudo dpkg -i MUDdown_x.x.x_amd64.deb` |
+
+### Verify the signature
+
+The Downloads page lists each asset's SHA256 digest and includes copy-paste verification commands. In short:
+
+- **macOS** — `spctl -a -t exec -vv /Applications/MUDdown.app` should print `accepted` with the developer's Team ID; `xcrun stapler validate` should confirm the notarization staple.
+- **Windows** — `signtool verify /pa /v MUDdown_x.x.x_x64_en-US.msi` should chain to *Microsoft ID Verified Code Signing PCA 2024* with publisher `StickMUD Entertainment LLC`.
+- **Linux** — verify the SHA256 from the Downloads page against `sha256sum` on the downloaded file.
 
 ### Uninstall
 
