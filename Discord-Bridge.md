@@ -45,6 +45,7 @@ Each open session records `lastActivityAt` whenever the player produces inbound 
 
 - A DM message that the bridge successfully forwards upstream.
 - A button click or select-menu pick that the bridge successfully dispatches as a gameplay command.
+- A non-gameplay user interaction on an existing session: `/who`, `/switch`, or a character-select dropdown pick. Slash commands that have no session yet (e.g. the initial `/play`) cannot refresh a timer that does not exist.
 
 Server-pushed messages do **not** refresh the timer — activity must be user-originated so an AFK player whose game continues to push ambient updates still ages out.
 
