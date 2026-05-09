@@ -1,30 +1,100 @@
 # Discord Bridge
 
-The Discord bridge (`packages/discord-bridge`) lets players play MUDdown through Discord DMs. A public channel can host entry slash commands, but actual gameplay runs in the bot DM session for each Discord user.
+The Discord bridge (`packages/discord-bridge`) lets players play MUDdown through Discord DMs. A public channel or guild can host the entry slash commands, but actual gameplay runs in the bot DM session for each Discord user.
+
+## Slash Commands
+
+The bridge registers four slash commands at startup. When `MUDDOWN_DISCORD_GUILD_ID` is set, registration is guild-scoped (instant); when unset, it is global (subject to Discord's propagation delay).
+
+| Command | Purpose |
+|---------|---------|
+| `/play` | Begin OAuth account-link, then character selection. Continues in DMs. |
+| `/who` | Report the active session's character, websocket connection state, and uptime. |
+| `/switch` | Open the character picker again to change which character is active. |
+| `/quit` | Close the gameplay session immediately. |
+
+`/play` replies with an ephemeral acknowledgement and the rest of the flow runs in the bot DM channel. If the bot cannot DM the user (DMs disabled for the server), `/play` reports the failure and stops without leaving partial state.
 
 ## Session Flow
 
-1. A player starts from `/play` or a DM to the bot.
-2. The bridge maps the Discord user to one upstream MUDdown WebSocket session.
-3. Commands entered in DM are forwarded upstream; server envelopes return as embeds and buttons.
-4. Character selection and `/switch` keep the session tied to one active character at a time.
+1. `/play` opens a DM with the OAuth login link (provider=`discord`, with a one-time `login_nonce`).
+2. The bridge polls `/auth/token-poll?nonce=…` until the user completes the browser login (HTTP 200 → token; 202/429/5xx → keep polling; other 4xx → give up).
+3. `/auth/me` and `/auth/characters` are fetched with the bearer token.
+4. With one character: the bridge auto-activates it. With multiple: a Discord select-menu picker is sent in DM (timeout `PICKER_TIMEOUT_MS`, currently 5 minutes).
+5. `/auth/select-character` is called, then `/auth/ws-ticket` returns a short-lived websocket ticket and the upstream MUDdown WebSocket connects.
+6. DM text from the user is forwarded upstream as raw commands. Server envelopes are rendered as Discord embeds with action-row buttons and select menus for in-game links.
+7. `/switch` re-opens the picker; `/quit` tears down the session.
+
+There is one active gameplay session per Discord user — opening a new one closes the previous one cleanly.
+
+## Rendered Output (Embeds, Buttons, Select Menus)
+
+Server-emitted MUDdown is rendered to Discord components by `packages/discord-bridge/src/render.ts`:
+
+- Container blocks (`:::room`, `:::system`, …) become embeds (title from the block heading; color hints by container type).
+- Inline links such as `[north](go:north)`, `[a rusty key](item:rusty-key)`, `[town crier](npc:crier)` become buttons in an action row.
+- Backslash-escaped characters in link labels (`\]`, `\[`, `\\`, …) are unescaped before rendering so authored Markdown displays literally.
+- When more interactive links exist than fit in Discord's component budget (5 buttons per row × 5 rows, 25 select-menu options), the extra links are collapsed into a select menu and a `"More actions (showing N of M)"` annotation is appended so it is obvious the list was truncated.
+- Button styles map by integer convention (1 Primary / 2 Secondary / 3 Success / 4 Danger). Link-style (5) buttons would require a URL instead of a `customId`, so any unexpected style falls back to Secondary with a console warning.
+
+Each Discord interaction (button click or select-menu pick) is `deferUpdate()`-acknowledged; failures fall through to a single ephemeral follow-up so the player sees something and the original interaction is not left dangling.
+
+## Activity Tracking and Idle Eviction
+
+Each open session records `lastActivityAt` whenever the player produces inbound activity:
+
+- A DM message that the bridge successfully forwards upstream.
+- A button click or select-menu pick that the bridge successfully dispatches as a gameplay command.
+
+Server-pushed messages do **not** refresh the timer — activity must be user-originated so an AFK player whose game continues to push ambient updates still ages out.
+
+A periodic sweep runs every `IDLE_CHECK_INTERVAL_MS` (60s). Sessions whose `lastActivityAt` is at least `IDLE_TIMEOUT_MS` old (30 minutes by default) are closed with a DM telling the player the session ended. Per-user errors during the sweep are isolated so one failing close cannot starve the rest of the batch. The sweep timer is `unref()`'d so it never keeps the Node.js process alive on its own.
+
+## Reconnect and Delivery Policy
+
+The upstream WebSocket uses `MUDdownConnection`'s built-in autoReconnect:
+
+- On `onReconnecting`, the bridge fetches a fresh `/auth/ws-ticket` using the session's bearer token. Any failure (including a missing session) is logged and rethrown so the connection layer escalates to `onReconnectError` instead of silently retrying with a stale ticket.
+- On `onReconnectError` or a non-reconnecting `onClose`, the session is closed with notification — the player gets a DM explaining the disconnect.
+
+DM delivery from the server has a small linear-backoff retry inside the bridge:
+
+- Up to `GAMEPLAY_DELIVERY_RETRIES` attempts per envelope (currently 3).
+- Backoff between attempts is `min(GAMEPLAY_DELIVERY_BACKOFF_MS × attempt, MAX_GAMEPLAY_DELIVERY_BACKOFF_MS)` (250 ms × n, capped at 5 s).
+- `MAX_CONSECUTIVE_DELIVERY_FAILURES` (3) consecutive envelope failures for the same user terminate the session with a "your delivery channel appears unavailable" DM. A successful delivery resets the streak to zero.
+
+## Configuration (Environment Variables)
+
+| Variable | Required | Description |
+|----------|:--------:|-------------|
+| `MUDDOWN_DISCORD_BOT_TOKEN` | yes | Bot token from the Discord developer portal. |
+| `MUDDOWN_SERVER_URL` | yes | `ws://` or `wss://` URL of the upstream MUDdown game server. |
+| `MUDDOWN_DISCORD_GUILD_ID` | no | Optional guild for guild-scoped slash-command registration during development. Omit for global registration. |
+
+`loadConfig` validates the URL scheme up-front; misconfiguration throws `DiscordBridgeConfigError` at startup rather than failing on the first DM.
 
 ## Shutdown and Restart Behavior
 
 The bridge process handles `SIGTERM`/`SIGINT` as a graceful shutdown path:
 
-- First signal: runs the exported bridge shutdown routine (the entrypoint's shutdown bridge hook) and then exits.
+- First signal: stops the idle sweep, clears pending character pickers, disposes upstream WebSocket connections, clears delivery-failure streaks, clears the session registry, and tears down the Discord client.
 - Second signal received while shutdown is in progress: force-exits immediately.
 
-This behavior is intentional so service managers can request graceful termination first and only force-stop if cleanup hangs.
+This is intentional so service managers can request graceful termination first and only force-stop if cleanup hangs.
+
+If `client.login()` fails on startup, the bridge stops the idle sweep and clears `client`/`config` before rethrowing, so a subsequent `main()` retry is not blocked by partial state.
 
 ## Operator Guidance (systemd / containers)
 
+- Enable the **Message Content Intent** for the bot in the Discord Developer Portal.
+- Keep `GatewayIntentBits.MessageContent` enabled in bridge runtime config to receive freeform DM text. With the privileged intent disabled, slash commands may still work while DM gameplay input appears non-responsive.
 - Send one `SIGTERM` first and allow a grace period for shutdown.
 - Set termination/stop timeouts to cover expected cleanup once Discord gateway and upstream WebSocket teardown are fully wired.
 - Use escalation only after timeout (`SIGKILL` or supervisor equivalent).
 - Prefer lifecycle hooks (`ExecStop`, `preStop`) that issue one graceful signal, not rapid repeated signals.
 - During restart windows, health checks may briefly fail while the process exits and relaunches; treat this as expected lifecycle behavior.
+
+A reference systemd unit ships at [`deploy/muddown-discord-bridge.service`](https://github.com/MUDdown/MUDdown/blob/main/deploy/muddown-discord-bridge.service).
 
 ## Rich Presence Interaction
 
@@ -39,4 +109,4 @@ See [Desktop App](Desktop-App) for the desktop setting details.
 
 ## Documentation Sync Note
 
-Maintainers should run the `wiki-sync` subagent from the main repository after changing bridge DM flow or `discord_rich_presence` behavior so `Discord-Bridge.md` and `Desktop-App.md` stay aligned.
+Maintainers should run the `wiki-sync` subagent from the main repository after changing bridge DM flow, slash-command surface, idle/reconnect/delivery policy, or `discord_rich_presence` behavior so `Discord-Bridge.md` and `Desktop-App.md` stay aligned.

@@ -136,16 +136,19 @@ GitHub Actions handles build, test, and deploy on push to `main`. The workflow:
 
 When deployed, the Discord bridge (`packages/discord-bridge`) uses signal-driven shutdown:
 
-- `SIGTERM`/`SIGINT` initiates graceful shutdown by calling the bridge shutdown routine.
+- `SIGTERM`/`SIGINT` initiates graceful shutdown by calling the bridge shutdown routine, which stops the idle sweep, clears pending character pickers, disposes upstream WebSocket connections, and tears down the Discord client.
 - A second signal during shutdown forces immediate process exit.
+- If the initial `client.login()` fails, the bridge stops the idle sweep and clears its `client`/`config` references before rethrowing so a subsequent restart attempt is not blocked by partial state.
 
 For orchestration reliability:
 
 - Configure stop timeouts / grace periods to allow clean bridge disconnects.
 - Send one graceful signal first; escalate only after timeout.
-- For systemd, prefer `KillSignal=SIGTERM` and a sensible `TimeoutStopSec`.
+- For systemd, prefer `KillSignal=SIGTERM` and a sensible `TimeoutStopSec`. A reference unit file ships at [`deploy/muddown-discord-bridge.service`](https://github.com/MUDdown/MUDdown/blob/main/deploy/muddown-discord-bridge.service).
 - For containers/Kubernetes, set `terminationGracePeriodSeconds` and use a `preStop` hook if you need custom drain behavior.
 - Expect brief health-check disruption during intentional restarts.
+
+Required environment variables: `MUDDOWN_DISCORD_BOT_TOKEN`, `MUDDOWN_SERVER_URL` (must be `ws://` or `wss://`), and optionally `MUDDOWN_DISCORD_GUILD_ID` for guild-scoped slash-command registration during development. See [Discord Bridge](Discord-Bridge) for the full slash-command surface, idle eviction, and delivery-retry policy.
 
 ## Database
 
