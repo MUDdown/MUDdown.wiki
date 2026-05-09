@@ -132,6 +132,21 @@ GitHub Actions handles build, test, and deploy on push to `main`. The workflow:
 3. Run all tests
 4. Deploy to the production server (if on `main`)
 
+## Discord Bridge Process Lifecycle
+
+When deployed, the Discord bridge (`packages/discord-bridge`) uses signal-driven shutdown:
+
+- `SIGTERM`/`SIGINT` initiates graceful shutdown by calling the bridge shutdown routine.
+- A second signal during shutdown forces immediate process exit.
+
+For orchestration reliability:
+
+- Configure stop timeouts / grace periods to allow clean bridge disconnects.
+- Send one graceful signal first; escalate only after timeout.
+- For systemd, prefer `KillSignal=SIGTERM` and a sensible `TimeoutStopSec`.
+- For containers/Kubernetes, set `terminationGracePeriodSeconds` and use a `preStop` hook if you need custom drain behavior.
+- Expect brief health-check disruption during intentional restarts.
+
 ## Database
 
 SQLite stores:

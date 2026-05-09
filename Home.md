@@ -23,6 +23,7 @@ MUDdown reimagines Multi-User Dungeons for the modern era by replacing ANSI esca
 | [Desktop App](Desktop-App) | Install the native app, features, and keyboard shortcuts |
 | [Mobile App](Mobile-App) | Play on iOS/Android via Expo, authentication, and troubleshooting |
 | [Terminal App](Terminal-App) | Play from the command line with ANSI colors and link shortcuts |
+| [Discord Bridge](Discord-Bridge) | Play through Discord DMs, slash-command entrypoints, and bridge-specific behavior |
 | [FAQ](FAQ) | Frequently asked questions and troubleshooting |
 
 ## For Developers

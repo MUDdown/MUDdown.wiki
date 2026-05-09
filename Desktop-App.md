@@ -83,6 +83,14 @@ Your window size and position are saved automatically and restored when you rela
 
 When enabled, the app checks for updates automatically and verifies their authenticity with Ed25519 signature verification before installing. Updates are downloaded from GitHub Releases.
 
+### Discord Rich Presence and Discord Bridge DM Sessions
+
+The desktop `discord_rich_presence` setting and the Discord bridge DM session flow can both be active for the same player at the same time. In that case, Discord may show both signals (desktop Rich Presence plus bot-mediated gameplay in DMs). This is expected behavior.
+
+Recommended guidance: if you want one clear Discord activity signal while playing through bot DMs, disable `discord_rich_presence` in desktop settings before or during that play session; if you are comfortable with both signals, leave both enabled. For bridge-specific details, see [Discord Bridge](Discord-Bridge).
+
+Maintainers: when this behavior changes, run the `wiki-sync` subagent from the main repo to confirm both `Desktop-App.md` and `Discord-Bridge.md` stay in sync.
+
 ## Feature Comparison
 
 | Feature | Web | Desktop | Mobile | Terminal |

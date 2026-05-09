@@ -11,6 +11,7 @@
 - [Mobile App](Mobile-App)
 - [Terminal App](Terminal-App)
 - [Telnet Bridge](Telnet-Bridge)
+- [Discord Bridge](Discord-Bridge)
 - [FAQ](FAQ)
 
 ### Developers
