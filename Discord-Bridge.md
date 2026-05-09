@@ -9,7 +9,7 @@ The bridge registers four slash commands at startup. When `MUDDOWN_DISCORD_GUILD
 | Command | Purpose |
 |---------|---------|
 | `/play` | Begin OAuth account-link, then character selection. Continues in DMs. |
-| `/who` | Report the active session's character, websocket connection state, and uptime. |
+| `/who` | Report the active session's character, websocket connection state, uptime, and time since last user activity (with an "(idle — eligible for eviction)" hint when activity is older than `IDLE_TIMEOUT_MS`). |
 | `/switch` | Open the character picker again to change which character is active. |
 | `/quit` | Close the gameplay session immediately. |
 
