@@ -148,7 +148,46 @@ For orchestration reliability:
 - For containers/Kubernetes, set `terminationGracePeriodSeconds` and use a `preStop` hook if you need custom drain behavior.
 - Expect brief health-check disruption during intentional restarts.
 
-Required environment variables: `MUDDOWN_DISCORD_BOT_TOKEN`, `MUDDOWN_SERVER_URL` (must be `ws://` or `wss://`), and optionally `MUDDOWN_DISCORD_GUILD_ID` for guild-scoped slash-command registration during development. See [Discord Bridge](Discord-Bridge) for the full slash-command surface, idle eviction, and delivery-retry policy.
+### Configuring the bridge
+
+`deploy/setup.sh` installs the systemd unit but leaves it **disabled**. Operators opt in:
+
+1. Copy the in-repo template (also done automatically by `setup.sh` on first run):
+
+   ```bash
+   cd /opt/muddown/packages/discord-bridge
+   cp .env.example .env
+   chmod 600 .env
+   chown muddown:muddown .env
+   ```
+
+2. Edit `/opt/muddown/packages/discord-bridge/.env` and set at minimum:
+
+   - `MUDDOWN_DISCORD_BOT_TOKEN` — bot token from the Discord developer portal. Treat this as a credential. **Never commit it, paste it into chat, or inline it in `Environment=` lines of a systemd unit.** If it ever leaks, regenerate it immediately.
+   - `MUDDOWN_SERVER_URL` — `ws://localhost:3300/ws` for same-host deployments, or `wss://...` across a network boundary.
+
+3. Optional knobs (each is a positive integer; invalid values fail fast at startup):
+
+   | Variable | Default | Purpose |
+   |----------|---------|---------|
+   | `MUDDOWN_DISCORD_GUILD_ID` | _(unset)_ | Guild-scoped slash-command registration for fast dev iteration. Omit for global registration. |
+   | `MUDDOWN_DISCORD_IDLE_TIMEOUT_MS` | `1800000` | Idle DM session eviction threshold (ms). |
+   | `MUDDOWN_DISCORD_IDLE_CHECK_INTERVAL_MS` | `60000` | Idle sweep cadence (ms). |
+   | `MUDDOWN_DISCORD_DELIVERY_RETRIES` | `3` | Per-envelope retry attempts on transient DM failure. |
+   | `MUDDOWN_DISCORD_DELIVERY_BACKOFF_MS` | `250` | Linear-backoff base between retries (ms). |
+   | `MUDDOWN_DISCORD_MAX_DELIVERY_BACKOFF_MS` | `5000` | Hard cap on per-attempt backoff (ms). |
+   | `MUDDOWN_DISCORD_MAX_CONSECUTIVE_DELIVERY_FAILURES` | `3` | Consecutive envelope failures that terminate the session. |
+
+4. Enable and start:
+
+   ```bash
+   sudo systemctl enable --now muddown-discord-bridge
+   sudo journalctl -u muddown-discord-bridge -f
+   ```
+
+The systemd unit reads from `EnvironmentFile=-/opt/muddown/packages/discord-bridge/.env` (the leading `-` makes it optional, so an unconfigured host won't fail to start the rest of the stack). The unit also runs hardened (`NoNewPrivileges`, `ProtectSystem=strict`, restricted address families and syscalls) — see the unit file for the full sandbox.
+
+For Discord developer portal setup (creating the application, configuring intents, generating the OAuth invite URL), see [Discord Bridge](Discord-Bridge).
 
 ## Database
 
