@@ -108,7 +108,7 @@ When enabled, the desktop app sends the following to your local Discord desktop 
 
 #### How it works
 
-The desktop app speaks the Discord RPC protocol directly to your **local** Discord desktop client over its IPC socket (`$XDG_RUNTIME_DIR/discord-ipc-N` on Linux/macOS, `\\.\pipe\discord-ipc-N` on Windows). No data passes through MUDdown's servers, no OAuth round-trip, and no extra runtime is installed. If Discord isn't running locally, the integration silently no-ops — it does not error or retry-spam.
+The desktop app speaks the Discord RPC protocol directly to your **local** Discord desktop client over its IPC socket (`$XDG_RUNTIME_DIR/discord-ipc-N` on Linux/macOS, `\\.\pipe\discord-ipc-N` on Windows). No data passes through MUDdown's servers, no OAuth round-trip, and no extra runtime is installed. If Discord isn't running locally, the integration silently no-ops — it does not error or retry-spam. After a failed connect attempt the integration waits 30 seconds before trying again, so a closed Discord client never causes repeated reconnect attempts on every room transition.
 
 Updates are debounced to **once every 15 seconds** at most (Discord's recommended RPC update floor). Toggling the setting **off** immediately clears any active presence so nothing lingers on your profile, and disconnecting from the game (close, displaced, manual quit) also clears the presence.
 
