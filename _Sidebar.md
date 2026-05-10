@@ -12,6 +12,7 @@
 - [Terminal App](Terminal-App)
 - [Telnet Bridge](Telnet-Bridge)
 - [Discord Bridge](Discord-Bridge)
+- [Discord Setup](Discord-Setup)
 - [FAQ](FAQ)
 
 ### Developers

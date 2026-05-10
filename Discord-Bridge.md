@@ -67,13 +67,21 @@ DM delivery from the server has a small linear-backoff retry inside the bridge:
 
 ## Configuration (Environment Variables)
 
-| Variable | Required | Description |
-|----------|:--------:|-------------|
-| `MUDDOWN_DISCORD_BOT_TOKEN` | yes | Bot token from the Discord developer portal. |
-| `MUDDOWN_SERVER_URL` | yes | `ws://` or `wss://` URL of the upstream MUDdown game server. |
-| `MUDDOWN_DISCORD_GUILD_ID` | no | Optional guild for guild-scoped slash-command registration during development. Omit for global registration. |
+For walkthrough on creating the Discord application, enabling intents, and generating the bot token, see [Discord Setup](Discord-Setup). For the operator-side `.env` workflow and systemd unit, see [Deployment Guide](Deployment-Guide#configuring-the-bridge).
 
-`loadConfig` validates the URL scheme up-front; misconfiguration throws `DiscordBridgeConfigError` at startup rather than failing on the first DM.
+| Variable | Required | Default | Description |
+|----------|:--------:|:-------:|-------------|
+| `MUDDOWN_DISCORD_BOT_TOKEN` | yes | — | Bot token from the Discord developer portal. **Treat as a credential** — rotate immediately if leaked. |
+| `MUDDOWN_SERVER_URL` | yes | — | `ws://` or `wss://` URL of the upstream MUDdown game server. |
+| `MUDDOWN_DISCORD_GUILD_ID` | no | _(unset)_ | Guild for guild-scoped slash-command registration during development. Omit for global registration. |
+| `MUDDOWN_DISCORD_IDLE_TIMEOUT_MS` | no | `1800000` | Inactivity threshold (ms) before an idle DM session is evicted. |
+| `MUDDOWN_DISCORD_IDLE_CHECK_INTERVAL_MS` | no | `60000` | Idle sweep cadence (ms). |
+| `MUDDOWN_DISCORD_DELIVERY_RETRIES` | no | `3` | Per-envelope retry attempts on transient DM failure. |
+| `MUDDOWN_DISCORD_DELIVERY_BACKOFF_MS` | no | `250` | Linear-backoff base (ms) between retries (`backoff = base × attempt`). |
+| `MUDDOWN_DISCORD_MAX_DELIVERY_BACKOFF_MS` | no | `5000` | Hard cap (ms) on per-attempt backoff. |
+| `MUDDOWN_DISCORD_MAX_CONSECUTIVE_DELIVERY_FAILURES` | no | `3` | Consecutive envelope failures that terminate the session. |
+
+`loadConfig` validates the URL scheme and parses each tunable as a positive integer; misconfiguration throws `DiscordBridgeConfigError` at startup rather than failing on the first DM.
 
 ## Shutdown and Restart Behavior
 

@@ -42,3 +42,4 @@ MUDdown reimagines Multi-User Dungeons for the modern era by replacing ANSI esca
 | [Mobile Client](Mobile-Client) | Expo React Native architecture, auth flow, and Metro config |
 | [Terminal Client](Terminal-Client) | Terminal renderer, CLI app architecture, themes, and link modes |
 | [OAuth Setup](OAuth-Setup) | Configuring GitHub, Google, Microsoft, and Discord providers |
+| [Discord Setup](Discord-Setup) | Creating the Discord application and bot, intents, OAuth invite URL, token rotation |
