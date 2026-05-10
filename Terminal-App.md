@@ -168,6 +168,8 @@ The prompt shows connection status:
 - Red `[disconnected] > ` — disconnected (auto-reconnect in progress)
 - `muddown> ` — shell mode (disconnected, no auto-reconnect)
 
+If the server displaces the session because the same character logged in from another client, the terminal prints a yellow notice ("You have been logged in from another location.") and drops to shell mode without auto-reconnecting. Use `reconnect` to claim the session back.
+
 ## Troubleshooting
 
 ### Links aren't clickable

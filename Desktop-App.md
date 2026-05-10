@@ -134,3 +134,7 @@ Ensure the file has execute permissions: `chmod +x MUDdown_*.AppImage`. You may 
 ### Connection issues
 
 If you can't connect, verify the game server is running and the URL is correct. The desktop app needs network access to the server on port 3300 (local) or 443 (production via WSS).
+
+### Logged in from another location
+
+If you launch a second MUDdown client (web, mobile, terminal, etc.) and authenticate as the same character, the desktop app's WebSocket is closed by the server and a player-facing notice appears with the OS-appropriate reload shortcut (`Cmd+R` on macOS, `Ctrl+R` on Windows/Linux). The tray icon tooltip switches to "Logged in elsewhere" and auto-reconnect is suppressed — reload to take the session back.

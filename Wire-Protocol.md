@@ -145,3 +145,18 @@ The server uses a **token bucket** rate limiter per session:
 | Refill rate | 5/sec | `RATE_LIMIT_REFILL` |
 
 When the bucket is empty, commands are rejected with a system message until tokens refill.
+
+---
+
+## Session Lifecycle Close Codes
+
+The server uses application-defined WebSocket close codes (4000–4999 range) to signal lifecycle reasons that clients must distinguish from transport-level disconnects:
+
+| Code | Constant | Meaning | Client behavior |
+|------|----------|---------|-----------------|
+| `4001` | `WS_CLOSE_QUIT` | Player issued `quit`. | Do not auto-reconnect. |
+| `4002` | `WS_CLOSE_DISPLACED` | A new connection authenticated as the same character; this session has been evicted. | Do not auto-reconnect. Surface a player-facing notice. |
+
+Both constants are exported from `@muddown/shared`. Before closing with `4002` the server sends a single `:::system{type="notification" scope="player"}` block telling the player they were logged in from another location, then closes. Clients that auto-reconnect (web, desktop, mobile, terminal, telnet bridge, Discord bridge) suppress reconnection on either code so the displaced session does not ping-pong with the new one.
+
+MUDdown's reference server implements **last-in wins** session policy: the new connection keeps its slot and the old one is closed. See [spec §6.3.3](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#633-session-lifecycle-close-codes) for the four-step concurrent-session contract.

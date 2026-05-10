@@ -51,6 +51,9 @@ Yes. MUDdown is designed with accessibility as a core principle. All game output
 **The game feels slow / I'm getting disconnected.**
 The server has rate limiting (20 commands burst, 5/second refill). If you hit the limit, wait a moment. Disconnections auto-reconnect after a short delay.
 
+**What happens if I log in from a second device?**
+The newer connection wins. As soon as the second client authenticates as the same character, the older session sees a one-shot notice ("You have been logged in from another location.") and is disconnected. The older client will not auto-reconnect — close it or use its reload action to claim the session back. Guest sessions are exempt: multiple anonymous players can play simultaneously.
+
 ## Contributing
 
 **How can I contribute?**

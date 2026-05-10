@@ -103,6 +103,8 @@ Each telnet connection gets its own `TelnetSession` which:
 4. Renders incoming MUDdown messages as ANSI or plain text
 5. Forwards user input as game commands
 
+If the upstream connection closes with `WS_CLOSE_DISPLACED` (code 4002) — meaning the same character logged in from another client — the bridge writes a single line ("You have been logged in from another location.") to the telnet socket and closes it without attempting to reconnect.
+
 ## Configuration
 
 The bridge reads environment variables (or a `.env` file):

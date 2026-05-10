@@ -70,7 +70,7 @@ The game server (Node.js + `ws` on port 3300):
 
 ### `packages/client`
 Framework-agnostic client library:
-- `MUDdownConnection` — WebSocket connection with auto-reconnect
+- `MUDdownConnection` — WebSocket connection with auto-reconnect, `onDisplaced` event for last-in-wins session policy
 - `renderMuddown()` — MUDdown-to-HTML renderer
 - `renderTerminal()` — MUDdown-to-ANSI renderer (themed, width-aware, with link modes)
 - `CommandHistory` — input history with up/down navigation
@@ -110,6 +110,6 @@ npx turbo run test                                # Run all tests
 | Package | Framework | Tests |
 |---------|-----------|-------|
 | `packages/parser` | vitest | ~56 tests |
-| `packages/server` | vitest | ~521 tests |
-| `packages/client` | vitest | ~86 tests |
+| `packages/server` | vitest | ~613 tests |
+| `packages/client` | vitest | ~179 tests |
 | `packages/mcp` | vitest | ~24 tests |

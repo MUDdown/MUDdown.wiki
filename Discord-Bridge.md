@@ -57,6 +57,7 @@ The upstream WebSocket uses `MUDdownConnection`'s built-in autoReconnect:
 
 - On `onReconnecting`, the bridge fetches a fresh `/auth/ws-ticket` using the session's bearer token. Any failure (including a missing session) is logged and rethrown so the connection layer escalates to `onReconnectError` instead of silently retrying with a stale ticket.
 - On `onReconnectError` or a non-reconnecting `onClose`, the session is closed with notification — the player gets a DM explaining the disconnect.
+- On `onDisplaced` (server closed the upstream WebSocket with code `4002` because the same character logged in from another client), the bridge sends a single explanatory DM and calls `closeSession` so auto-reconnect is suppressed. The handler is a no-op when `isShuttingDown` is set so a graceful bridge restart does not double-message users.
 - On a *reconnecting* `onClose`, the bridge sends one "Connection to MUDdown lost — attempting to reconnect..." DM, deduplicated per reconnect cycle by `ReconnectNotifier`. When the socket re-opens, a single "Reconnected to MUDdown" DM resolves the cycle. The initial connect produces no DM (no prior reconnecting marker exists).
 
 DM delivery from the server has a small linear-backoff retry inside the bridge:

@@ -44,6 +44,7 @@ The main gameplay screen:
 - Command input bar with send button and history (up/down arrows)
 - Connection status indicator (green = connected, red = disconnected)
 - Auto-reconnect on connection loss
+- Displacement notice when the same character logs in from another device — the status pill switches to "Logged in elsewhere" and auto-reconnect is suppressed
 
 ## Character Classes
 
