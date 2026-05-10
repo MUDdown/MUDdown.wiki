@@ -43,6 +43,27 @@ Attributes follow the type name in `key="value"` pairs:
 
 Supported value types: strings (quoted), numbers, booleans (`true`/`false`).
 
+### System Block Scope
+
+The `system` block accepts an optional `scope` attribute that tells multi-user transports (Discord bridge, IRC bridge, telnet bridge) where the message belongs:
+
+| Scope | Meaning | Examples |
+|-------|---------|----------|
+| `player` *(default)* | Single recipient — must not leak to a shared channel | welcome, inventory, who, help, hint, errors |
+| `world` | Broadcast-eligible — safe to share publicly | server boot/reboot, scheduled downtime, public events |
+
+```markdown
+:::system{type="shutdown" scope="world"}
+**Server**: shutting down. Reconnect in a moment.
+:::
+```
+
+Rules (per [spec §3.6](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#36-system-block)):
+
+- A block with `scope="world"` MUST be safe to share publicly. Per-player gameplay state MUST NOT use it.
+- Multi-user transports MUST publish only `scope="world"` to a shared channel by default; per-player blocks require explicit per-channel opt-in.
+- Unknown scope values fall back to `player`.
+
 ### Extension Blocks
 
 Custom block types use the `x-` prefix: `:::x-custom{...}`. These are ignored by clients that don't recognize them.

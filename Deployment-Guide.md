@@ -148,6 +148,10 @@ For orchestration reliability:
 - For containers/Kubernetes, set `terminationGracePeriodSeconds` and use a `preStop` hook if you need custom drain behavior.
 - Expect brief health-check disruption during intentional restarts.
 
+### Server-side shutdown notice
+
+The MUDdown game server itself emits a `scope="world"` system block ("**Server**: shutting down. Reconnect in a moment.") to every connected session at the top of its `SIGTERM`/`SIGINT` handler before it closes WebSockets. This is useful context for graceful-restart procedures: clients see the notice in-band, and once the public feed channel publisher lands the same notice will mirror to the configured Discord feed channel.
+
 ### Configuring the bridge
 
 `deploy/setup.sh` installs the systemd unit but leaves it **disabled**. Operators opt in:
@@ -171,6 +175,7 @@ For orchestration reliability:
    | Variable | Default | Purpose |
    |----------|---------|---------|
    | `MUDDOWN_DISCORD_GUILD_ID` | _(unset)_ | Guild-scoped slash-command registration for fast dev iteration. Omit for global registration. |
+   | `MUDDOWN_DISCORD_FEED_CHANNEL_ID` | _(unset)_ | Channel ID (Discord snowflake — 17–20 digits, no leading zero) for the public world-feed channel. When unset the feed is disabled. The bot needs **View Channel**, **Send Messages**, and **Embed Links** in that channel. See [Discord Bridge → Public Feed Channel](Discord-Bridge#public-feed-channel). |
    | `MUDDOWN_DISCORD_IDLE_TIMEOUT_MS` | `1800000` | Idle DM session eviction threshold (ms). |
    | `MUDDOWN_DISCORD_IDLE_CHECK_INTERVAL_MS` | `60000` | Idle sweep cadence (ms). |
    | `MUDDOWN_DISCORD_DELIVERY_RETRIES` | `3` | Per-envelope retry attempts on transient DM failure. |

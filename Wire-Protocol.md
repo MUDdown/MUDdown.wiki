@@ -48,6 +48,24 @@ System messages wrap content in `:::system{type="..."}...:::`:
 | `who` | Online player list |
 | `help` | Help text |
 | `error` | Error message |
+| `shutdown` | World-scope server-shutdown notice |
+
+### System Message Audience (`scope`)
+
+The system block also carries an optional `scope` attribute that tells multi-user transports where the message belongs:
+
+| Scope | Meaning |
+|-------|---------|
+| `player` *(default)* | Single recipient — must not leak to a shared channel |
+| `world` | Broadcast-eligible — safe to share publicly |
+
+```markdown
+:::system{type="shutdown" scope="world"}
+**Server**: shutting down. Reconnect in a moment.
+:::
+```
+
+Multi-user transports (Discord bridge, IRC bridge) MUST publish only `scope="world"` to a shared channel by default; per-player scope requires explicit per-channel opt-in. Unknown values fall back to `player`. See [MUDdown Format → System Block Scope](MUDdown-Format#system-block-scope) and [spec §3.6](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#36-system-block).
 
 ---
 

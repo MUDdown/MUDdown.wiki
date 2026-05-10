@@ -74,6 +74,7 @@ For walkthrough on creating the Discord application, enabling intents, and gener
 | `MUDDOWN_DISCORD_BOT_TOKEN` | yes | — | Bot token from the Discord developer portal. **Treat as a credential** — rotate immediately if leaked. |
 | `MUDDOWN_SERVER_URL` | yes | — | `ws://` or `wss://` URL of the upstream MUDdown game server. |
 | `MUDDOWN_DISCORD_GUILD_ID` | no | _(unset)_ | Guild for guild-scoped slash-command registration during development. Omit for global registration. |
+| `MUDDOWN_DISCORD_FEED_CHANNEL_ID` | no | _(unset)_ | Channel ID (Discord snowflake — 17–20 digits, no leading zero) for the public world-feed channel. When unset, the feed is disabled. See [Public Feed Channel](#public-feed-channel) below. |
 | `MUDDOWN_DISCORD_IDLE_TIMEOUT_MS` | no | `1800000` | Inactivity threshold (ms) before an idle DM session is evicted. |
 | `MUDDOWN_DISCORD_IDLE_CHECK_INTERVAL_MS` | no | `60000` | Idle sweep cadence (ms). |
 | `MUDDOWN_DISCORD_DELIVERY_RETRIES` | no | `3` | Per-envelope retry attempts on transient DM failure. |
@@ -82,6 +83,18 @@ For walkthrough on creating the Discord application, enabling intents, and gener
 | `MUDDOWN_DISCORD_MAX_CONSECUTIVE_DELIVERY_FAILURES` | no | `3` | Consecutive envelope failures that terminate the session. |
 
 `loadConfig` validates the URL scheme and parses each tunable as a positive integer; misconfiguration throws `DiscordBridgeConfigError` at startup rather than failing on the first DM.
+
+## Public Feed Channel
+
+The bridge can mirror world-scope server announcements (boot, scheduled reboot, shutdown, public events) into a single shared Discord channel, separate from the per-user DM gameplay flow. This is governed by the optional `MUDDOWN_DISCORD_FEED_CHANNEL_ID` env var.
+
+- **Disabled by default.** Leave the variable unset to skip feed publishing.
+- **Snowflake-validated.** The value must be 17–20 digits with no leading zero. Anything else fails fast at startup with `DiscordBridgeConfigError`.
+- **Required bot permissions in the channel:** View Channel, Send Messages, Embed Links.
+- **What gets published.** Only envelopes whose body opens with `:::system{... scope="world"}`. Per-player system blocks (welcome, inventory, who, help, hint, errors) are filtered out by the `isWorldScopeEnvelope()` detector and never reach the feed channel. This matches the multi-user-transport rule in [spec §3.6](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#36-system-block).
+- **Server side.** The MUDdown server emits a `scope="world"` system block on `SIGTERM`/`SIGINT` shutdown via `broadcastWorld()`; additional lifecycle events (boot, scheduled downtime) can be added through the same helper.
+
+> **Note — bridge-side publisher status.** The config knob, snowflake validation, and `isWorldScopeEnvelope()` detector ship today. The actual subscription connection that lets the bridge receive these envelopes from the server (independent of any user's DM session) requires an authenticated read-only feed endpoint on the server that doesn't exist yet, and is tracked as a follow-up.
 
 ## Shutdown and Restart Behavior
 

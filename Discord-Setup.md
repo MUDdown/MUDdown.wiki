@@ -85,7 +85,13 @@ Fill in:
 
 - `MUDDOWN_DISCORD_BOT_TOKEN=<paste-token-here>` — the value you copied in step 2.
 - `MUDDOWN_SERVER_URL=ws://localhost:3300/ws` (same host) or `wss://your-host/ws` (remote).
-- Optional: `MUDDOWN_DISCORD_GUILD_ID`, plus the runtime tunables documented in [Deployment Guide](Deployment-Guide#configuring-the-bridge).
+- Optional: `MUDDOWN_DISCORD_GUILD_ID`, `MUDDOWN_DISCORD_FEED_CHANNEL_ID` (see below), plus the runtime tunables documented in [Deployment Guide](Deployment-Guide#configuring-the-bridge).
+
+### Optional: public feed channel
+
+Set `MUDDOWN_DISCORD_FEED_CHANNEL_ID` to a Discord channel ID (17–20 digits, no leading zero) to enable a public feed of `scope="world"` system events (server boot/reboot, scheduled downtime, public events). Leave it unset to disable the feed entirely. The bridge fails fast at startup if the value is not a valid snowflake.
+
+Right-click the target channel in Discord with **Developer Mode** enabled and choose **Copy Channel ID**. The bot's role needs **View Channel**, **Send Messages**, and **Embed Links** in that channel.
 
 Then enable and start the systemd unit (already installed by `deploy/setup.sh`):
 
