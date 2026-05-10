@@ -150,7 +150,20 @@ For orchestration reliability:
 
 ### Server-side shutdown notice
 
-The MUDdown game server itself emits a `scope="world"` system block ("**Server**: shutting down. Reconnect in a moment.") to every connected session at the top of its `SIGTERM`/`SIGINT` handler before it closes WebSockets. This is useful context for graceful-restart procedures: clients see the notice in-band, and once the public feed channel publisher lands the same notice will mirror to the configured Discord feed channel.
+The MUDdown game server itself emits a `scope="world"` system block ("**Server**: shutting down. Reconnect in a moment.") to every connected session at the top of its `SIGTERM`/`SIGINT` handler before it closes WebSockets. This is useful context for graceful-restart procedures: clients see the notice in-band, and the same notice mirrors to the configured Discord feed channel via the bridge's `/feed` subscriber.
+
+### Feed endpoint
+
+The game server exposes an unauthenticated read-only WebSocket endpoint at `/feed` (alongside the authenticated `/ws` gameplay path). It only ever emits `:::system{scope="world"}` envelopes — server boot, scheduled reboot, shutdown, public events. The Discord bridge's feed subscriber consumes this endpoint when `MUDDOWN_DISCORD_FEED_CHANNEL_ID` is configured. See [Wire Protocol → Endpoints](Wire-Protocol#endpoints) and [spec §6.3](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#63-endpoints).
+
+Because `/feed` is unauthenticated, the server applies per-IP and global concurrent-connection caps and a periodic ping/pong keepalive. Tunables (positive integers; invalid values fail fast at startup):
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `FEED_CAP_PER_IP` | `4` | Maximum concurrent `/feed` connections per client IP. |
+| `FEED_CAP_TOTAL` | `100` | Maximum concurrent `/feed` connections globally. |
+| `FEED_PING_MS` | `30000` | Ping cadence (ms); peers that miss a pong before the next tick are terminated. |
+| `FEED_TRUST_PROXY` | _(unset)_ | Set to `1` only when behind a reverse proxy that appends the real client IP to `X-Forwarded-For`. When set, the server reads the rightmost `X-Forwarded-For` entry for per-IP accounting; otherwise the socket peer address is used (clients cannot forge that). |
 
 ### Configuring the bridge
 

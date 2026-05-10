@@ -67,6 +67,17 @@ The system block also carries an optional `scope` attribute that tells multi-use
 
 Multi-user transports (Discord bridge, IRC bridge) MUST publish only `scope="world"` to a shared channel by default; per-player scope requires explicit per-channel opt-in. Unknown values fall back to `player`. See [MUDdown Format → System Block Scope](MUDdown-Format#system-block-scope) and [spec §3.6](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#36-system-block).
 
+### Endpoints
+
+A MUDdown server exposes its WebSocket protocol on its HTTP listener. The reference server at `packages/server` provides two paths:
+
+| Path | Direction | Auth | Purpose |
+|------|-----------|------|---------|
+| `/` (with `?ticket=…` for authenticated play) | Both | Single-use ticket | Authenticated gameplay channel — full client/server message set above. |
+| `/feed` | Server → client only | None (read-only) | Optional public feed. Emits only `:::system{scope="world"}` envelopes. Inbound data frames from a `/feed` client are a protocol violation; the server closes such connections with code `1003` (Unsupported Data). |
+
+`/feed` is unauthenticated by design (everything it emits is already broadcast-eligible) and is rate-limited by per-IP and global concurrent-connection caps tunable via `FEED_CAP_PER_IP`, `FEED_CAP_TOTAL`, `FEED_PING_MS`, and `FEED_TRUST_PROXY`. See [spec §6.3](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#63-endpoints) for the contract and [Deployment Guide → Feed Endpoint](Deployment-Guide#feed-endpoint) for operator tunables.
+
 ---
 
 ## Client → Server Messages
