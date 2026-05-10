@@ -83,9 +83,42 @@ Your window size and position are saved automatically and restored when you rela
 
 When enabled, the app checks for updates automatically and verifies their authenticity with Ed25519 signature verification before installing. Updates are downloaded from GitHub Releases.
 
+### Discord Rich Presence
+
+The desktop app can show your current MUDdown activity on your Discord profile via Discord's [Rich Presence](https://discord.com/developers/docs/rich-presence/overview) feature. **It's off by default and entirely opt-in** — you turn it on from the in-app **Settings** panel.
+
+#### What it shares
+
+When enabled, the desktop app sends the following to your local Discord desktop client only (never to MUDdown's servers):
+
+- **Activity**: `Playing MUDdown`
+- **Details (line 1)**: `Exploring <region-name>` — e.g. "Exploring Greenhaven"
+- **State (line 2)**: The current room title — e.g. "Town Square"
+- **Elapsed time**: Session start timestamp (Discord renders this as `MM:SS elapsed`)
+- **Large image**: The MUDdown logo, hover tooltip "MUDdown — open Markdown MUD platform"
+- **Buttons**: Two profile buttons linking to `muddown.com/play` and `muddown.com` (visible to your friends viewing your profile, not to you)
+
+#### What it deliberately does not share
+
+- Character names (privacy — characters can be RP-sensitive and you may not want friends to see your alts' names)
+- Inventory or equipment
+- Combat status
+- Exact coordinates or room IDs
+- Any account identifiers
+
+#### How it works
+
+The desktop app speaks the Discord RPC protocol directly to your **local** Discord desktop client over its IPC socket (`$XDG_RUNTIME_DIR/discord-ipc-N` on Linux/macOS, `\\.\pipe\discord-ipc-N` on Windows). No data passes through MUDdown's servers, no OAuth round-trip, and no extra runtime is installed. If Discord isn't running locally, the integration silently no-ops — it does not error or retry-spam.
+
+Updates are debounced to **once every 15 seconds** at most (Discord's recommended RPC update floor). Toggling the setting **off** immediately clears any active presence so nothing lingers on your profile, and disconnecting from the game (close, displaced, manual quit) also clears the presence.
+
+#### Multi-account caveat
+
+If you have multiple Discord accounts logged into the desktop client at the same time, presence appears on whichever client opened the IPC slot first (typically your primary account). This is a Discord platform behaviour, not a MUDdown bug.
+
 ### Discord Rich Presence and Discord Bridge DM Sessions
 
-The desktop `discord_rich_presence` setting and the Discord bridge DM session flow can both be active for the same player at the same time. In that case, Discord may show both signals (desktop Rich Presence plus bot-mediated gameplay in DMs). This is expected behavior.
+The desktop `discord_rich_presence` setting and the [Discord bridge](Discord-Bridge) DM session flow can both be active for the same player at the same time. In that case, Discord may show both signals (desktop Rich Presence plus bot-mediated gameplay in DMs). This is expected behavior.
 
 Recommended guidance: if you want one clear Discord activity signal while playing through bot DMs, disable `discord_rich_presence` in desktop settings before or during that play session; if you are comfortable with both signals, leave both enabled. For bridge-specific details, see [Discord Bridge](Discord-Bridge).
 
@@ -108,6 +141,7 @@ Maintainers: when this behavior changes, run the `wiki-sync` subagent from the m
 | Persistent window state | — | ✓ | — | — |
 | Auto-updates | — | ✓ | ✓ (store) | — |
 | Offline install | — | ✓ | ✓ | — |
+| Discord Rich Presence | — | ✓ (opt-in) | — | — |
 | ANSI colors | — | — | — | ✓ |
 | Numbered link shortcuts | — | — | — | ✓ |
 | Keyboard shortcuts | ✓ | ✓ (native) | ✓ | ✓ |
