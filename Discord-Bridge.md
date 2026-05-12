@@ -75,6 +75,7 @@ For walkthrough on creating the Discord application, enabling intents, and gener
 | `MUDDOWN_DISCORD_BOT_TOKEN` | yes | — | Bot token from the Discord developer portal. **Treat as a credential** — rotate immediately if leaked. |
 | `MUDDOWN_SERVER_URL` | yes | — | `ws://` or `wss://` URL of the upstream MUDdown game server. |
 | `MUDDOWN_DISCORD_GUILD_ID` | no | _(unset)_ | Guild for guild-scoped slash-command registration during development. Omit for global registration. |
+| `MUDDOWN_DISCORD_PUBLIC_BASE_URL` | no | _(derived)_ | Public HTTP base for browser-facing auth login links sent to users in DMs (e.g. `https://muddown.com`). Set this when the game server is bound to `localhost` and not reachable by players directly. When unset, the HTTP equivalent of `MUDDOWN_SERVER_URL` is used (which is usually wrong on a production host where `ws://localhost:3300` resolves to the server box, not the public domain). Trailing slash is stripped automatically. |
 | `MUDDOWN_DISCORD_FEED_CHANNEL_ID` | no | _(unset)_ | Channel ID (Discord snowflake — 17–20 digits, no leading zero) for the public world-feed channel. When unset, the feed is disabled. See [Public Feed Channel](#public-feed-channel) below. |
 | `MUDDOWN_DISCORD_IDLE_TIMEOUT_MS` | no | `1800000` | Inactivity threshold (ms) before an idle DM session is evicted. |
 | `MUDDOWN_DISCORD_IDLE_CHECK_INTERVAL_MS` | no | `60000` | Idle sweep cadence (ms). |
@@ -110,8 +111,8 @@ If `client.login()` fails on startup, the bridge stops the idle sweep and clears
 
 ## Operator Guidance (systemd / containers)
 
-- Enable the **Message Content Intent** for the bot in the Discord Developer Portal.
-- Keep `GatewayIntentBits.MessageContent` enabled in bridge runtime config to receive freeform DM text. With the privileged intent disabled, slash commands may still work while DM gameplay input appears non-responsive.
+- Set `MUDDOWN_DISCORD_PUBLIC_BASE_URL` to the public HTTPS base (e.g. `https://muddown.com`) when the game server is bound to `localhost`. Without it, the `/play` login link sent to Discord users will point to `http://localhost:3300`, which is unreachable from their browsers.
+- To enable freeform DM text commands, first toggle **Message Content Intent** on in the Discord Developer Portal (Bot → Privileged Gateway Intents), then set `MUDDOWN_DISCORD_ENABLE_MESSAGE_CONTENT_INTENT=true` in the bridge `.env`. When the var is unset or `false`, slash commands, buttons, and the feed channel still work but plain DM text is ignored.
 - Send one `SIGTERM` first and allow a grace period for shutdown.
 - Set termination/stop timeouts to cover expected cleanup once Discord gateway and upstream WebSocket teardown are fully wired.
 - Use escalation only after timeout (`SIGKILL` or supervisor equivalent).
