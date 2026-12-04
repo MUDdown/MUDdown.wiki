@@ -19,7 +19,7 @@ Welcome to **MUDdown** — a modern text-based adventure set in the fantasy worl
 2. Use the on-connect prompts to log in via your browser or play as a guest
 3. See [Telnet Bridge](Telnet-Bridge) for the full client compatibility matrix and OSC 8 hyperlink support
 
-> **Prerequisites (Mobile & Terminal CLI):** [Node.js 18+](https://nodejs.org/) and npm are required. Mobile also requires **Expo Go** on your phone.
+> **Prerequisites (Mobile & Terminal CLI):** [Node.js 22.23.4+](https://nodejs.org/) and npm are required. Mobile also requires **Expo Go** on your phone.
 
 ### Mobile App
 1. Install **Expo Go** ([iOS](https://apps.apple.com/app/expo-go/id982107779) / [Android](https://play.google.com/store/apps/details?id=host.exp.exponent))

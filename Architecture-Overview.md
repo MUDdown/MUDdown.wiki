@@ -81,7 +81,7 @@ Framework-agnostic client library:
 Model Context Protocol bridge. Exposes 16 structured tools (look, go, examine, get, drop, inventory, equip, unequip, use, talk, attack, say, combine, lore, available_actions, game_command) and 5 read-only resources so AI agents can play the game through typed MCP interfaces. See [MCP Integration](MCP-Integration) for the full tool reference.
 
 ### `apps/website`
-Astro 4 static site:
+Astro 7 static site:
 - Landing page, features showcase, specification docs
 - Login page (OAuth flows)
 - Play page (full web MUD client with WebSocket connection)
@@ -112,4 +112,4 @@ npx turbo run test                                # Run all tests
 | `packages/parser` | vitest | ~56 tests |
 | `packages/server` | vitest | ~613 tests |
 | `packages/client` | vitest | ~179 tests |
-| `packages/mcp` | vitest | ~24 tests |
+| `packages/mcp` | vitest | ~37 tests |

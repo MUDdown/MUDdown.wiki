@@ -4,6 +4,8 @@ Thanks for your interest in contributing to MUDdown! This page covers the workfl
 
 ## Quick Start
 
+Requires Node.js 22.23.4 or newer.
+
 ```bash
 git clone https://github.com/MUDdown/MUDdown.git
 cd MUDdown
