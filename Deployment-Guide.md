@@ -1,6 +1,6 @@
 # Deployment Guide
 
-MUDdown runs on a **Debian Linux** server with nginx for the static site and a reverse proxy to the WebSocket game server.
+MUDdown runs on a **Debian 13+ (Trixie)** server with nginx for the static site and a reverse proxy to the WebSocket game server.
 
 ## Server Components
 
@@ -9,7 +9,7 @@ MUDdown runs on a **Debian Linux** server with nginx for the static site and a r
 | Static website | nginx serving Astro build output | 443 (HTTPS) |
 | Game server | Node.js + ws | 3300 (proxied via nginx) |
 | Database | SQLite (via better-sqlite3) | File-based |
-| TLS | Let's Encrypt (certbot) | — |
+| TLS | Let's Encrypt (certbot); hybrid post-quantum key exchange (X25519MLKEM768) | — |
 
 ## Environment Variables
 
@@ -62,6 +62,8 @@ node -v   # must be 22.23.4 or newer
 
 > **Node.js version:** The website build (Astro 7) requires Node.js 22.23.4+, which Debian's stock `nodejs` package does not provide. `deploy/setup.sh` installs or upgrades Node from NodeSource, and the deploy workflow aborts before updating `/opt/muddown` if the host's Node is older than `engines.node` in the root `package.json`.
 
+> **Debian version:** Debian 13 or newer is required. nginx uses the system OpenSSL, and Debian 12's OpenSSL 3.0 can't offer the post-quantum key exchange that `deploy/nginx/tls-key-exchange.conf` sets up; Debian 13 ships OpenSSL 3.5. `deploy/setup.sh` stops early on older releases.
+
 > **Build tools:** `build-essential` is required. better-sqlite3 ships prebuilt binaries, but npm still runs `node-gyp rebuild` for it (npm drops its `gypfile: false` flag when installing from the lockfile), and that fails without `make`.
 
 ### 2. Clone and Build
@@ -105,10 +107,12 @@ Config files are in `deploy/nginx/`:
 - `muddown.conf` — Main site config (static files + WebSocket proxy)
 - `muddown-proxy.conf` — WebSocket proxy settings
 - `security-headers.conf` — CSP, HSTS, and other security headers
+- `tls-key-exchange.conf` — TLS key exchange groups: hybrid post-quantum `X25519MLKEM768` first, classical X25519/P-256/P-384 as fallbacks. Installed to `/etc/nginx/conf.d/` so it also covers the HTTPS block certbot adds
 
 ```bash
 sudo cp deploy/nginx/*.conf /etc/nginx/sites-available/
 sudo ln -s /etc/nginx/sites-available/muddown.conf /etc/nginx/sites-enabled/
+sudo cp deploy/nginx/tls-key-exchange.conf /etc/nginx/conf.d/muddown-tls-key-exchange.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
@@ -129,6 +133,9 @@ curl -I https://muddown.com
 
 # Test WebSocket
 wscat -c wss://muddown.com/ws
+
+# Check post-quantum key exchange (needs OpenSSL 3.5+; repeat with :2323 for the telnet bridge)
+echo | openssl s_client -connect muddown.com:443 -groups X25519MLKEM768 2>/dev/null | grep "Negotiated TLS1.3 group"
 ```
 
 ## CI/CD
@@ -138,6 +145,8 @@ GitHub Actions handles build, test, and deploy on push to `main`. The workflow:
 2. Build all packages (excluding `@muddown/desktop`, which requires Rust/Tauri and has its own CI workflow)
 3. Run all tests
 4. Deploy to the production server (if on `main`)
+
+After restarting the services, the deploy fails unless ports 443 and 2323 both negotiate `X25519MLKEM768` with a client that offers only that group, so a change that drops post-quantum key exchange can't go unnoticed.
 
 ## Discord Bridge Process Lifecycle
 

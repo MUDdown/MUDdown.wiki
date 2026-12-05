@@ -26,7 +26,7 @@ ncat --ssl muddown.com 2323
 | **Tooltips & menus** | Per-scheme tooltip text and right-click menu of related actions, gated on `OSC_HYPERLINKS_TOOLTIP` / `OSC_HYPERLINKS_MENU` |
 | **Guest play** | Connect and play immediately without logging in |
 | **Character management** | Select or create characters after login |
-| **TLS connections** | All connections are TLS-encrypted on port 2323 |
+| **TLS connections** | All connections are TLS-encrypted on port 2323, preferring the hybrid post-quantum key exchange `X25519MLKEM768`; clients without it fall back to X25519, P-256 or P-384 |
 | **Keepalive** | IAC NOP pings to detect dead connections |
 
 ## In-Bridge Commands
@@ -178,7 +178,7 @@ TELNET_TLS_CERT=/path/to/cert.pem TELNET_TLS_KEY=/path/to/key.pem GAME_SERVER_UR
 # Build
 npx turbo run build --filter=@muddown/bridge...
 
-# Run tests (176 bridge unit tests)
+# Run tests (179 bridge unit tests)
 npx turbo run test --filter=@muddown/bridge
 
 # Dev mode
