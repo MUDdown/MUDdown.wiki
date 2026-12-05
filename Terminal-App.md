@@ -4,7 +4,7 @@ MUDdown has a **terminal client** for playing directly from your command line. I
 
 ## Install & Run
 
-The terminal client runs on **Node.js 18+**; building it from the monorepo requires **Node.js 22.23.4+**.
+The terminal client requires **Node.js 22+**; building it from the monorepo requires **Node.js 22.23.4+**.
 
 ### From the repository (development)
 
