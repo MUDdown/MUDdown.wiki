@@ -54,13 +54,15 @@ Callback URLs default to `http://localhost:{PORT}/auth/callback`. In production,
 ### 1. System Dependencies
 
 ```bash
-sudo apt update && sudo apt install -y nginx certbot python3-certbot-nginx curl
+sudo apt update && sudo apt install -y build-essential nginx certbot python3-certbot-nginx curl
 curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource_setup.sh
 sudo bash /tmp/nodesource_setup.sh && sudo apt install -y nodejs
 node -v   # must be 22.23.4 or newer
 ```
 
 > **Node.js version:** The website build (Astro 7) requires Node.js 22.23.4+, which Debian's stock `nodejs` package does not provide. `deploy/setup.sh` installs or upgrades Node from NodeSource, and the deploy workflow aborts before updating `/opt/muddown` if the host's Node is older than `engines.node` in the root `package.json`.
+
+> **Build tools:** `build-essential` is required. better-sqlite3 ships prebuilt binaries, but npm still runs `node-gyp rebuild` for it (npm drops its `gypfile: false` flag when installing from the lockfile), and that fails without `make`.
 
 ### 2. Clone and Build
 
