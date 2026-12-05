@@ -8,7 +8,7 @@ The MUDdown mobile client is an **Expo React Native** app (`apps/mobile/`) that 
 apps/mobile/
 ├── index.ts                     # Entry point (registerRootComponent)
 ├── App.tsx                      # Root component, React Navigation stack
-├── app.json                     # Expo config (SDK 54, deep links, icons)
+├── app.json                     # Expo config (SDK 58, deep links, icons)
 ├── metro.config.js              # Monorepo-aware bundler config
 ├── package.json                 # @muddown/mobile
 └── src/
