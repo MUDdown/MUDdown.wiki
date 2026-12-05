@@ -102,15 +102,15 @@ cd packages/client && npm test
 
 The terminal renderer has a comprehensive test suite in `packages/client/tests/terminal-renderer.test.ts` covering:
 
-| Area | Tests |
-|------|-------|
-| Word wrapping | 5 tests (wrapping, long words, short text, empty, zero cols) |
-| Plain text rendering | 11 tests (headings, lists, bold/italic/code, links, fences, tables) |
-| ANSI rendering | 6 tests (escape sequences, per-block-type styling) |
-| Link modes | 5 tests (plain, numbered, osc8, player link special-casing) |
-| Block type detection | 3 tests (room, combat, unknown fallback) |
-| Word wrap integration | 2 tests (narrow vs wide output) |
-| Full room rendering | 2 tests (end-to-end with all sections, numbered link table) |
+| Area | Covers |
+|------|--------|
+| Word wrapping | Wrapping, long words, short text, empty, zero cols |
+| Plain text rendering | Headings, lists, bold/italic/code, links, fences, tables |
+| ANSI rendering | Escape sequences, per-block-type styling |
+| Link modes | Plain, numbered, osc8, player link special-casing |
+| Block type detection | Room, combat, unknown fallback |
+| Word wrap integration | Narrow vs wide output |
+| Full room rendering | End-to-end with all sections, numbered link table |
 
 Run with:
 

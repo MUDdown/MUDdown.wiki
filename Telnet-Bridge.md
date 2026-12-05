@@ -178,7 +178,7 @@ TELNET_TLS_CERT=/path/to/cert.pem TELNET_TLS_KEY=/path/to/key.pem GAME_SERVER_UR
 # Build
 npx turbo run build --filter=@muddown/bridge...
 
-# Run tests (179 bridge unit tests)
+# Run tests
 npx turbo run test --filter=@muddown/bridge
 
 # Dev mode

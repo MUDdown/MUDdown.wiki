@@ -129,7 +129,7 @@ To use with Claude Desktop, add to your MCP settings:
 
 ## Tests
 
-37 tests covering tool registration, input schemas and validation, command dispatch, state parsing, and edge cases:
+Tests cover tool registration, input schemas and validation, command dispatch, state parsing, and edge cases:
 
 ```bash
 cd packages/mcp && npm test

@@ -107,9 +107,4 @@ npx turbo run test                                # Run all tests
 
 ## Test Suites
 
-| Package | Framework | Tests |
-|---------|-----------|-------|
-| `packages/parser` | vitest | ~56 tests |
-| `packages/server` | vitest | ~613 tests |
-| `packages/client` | vitest | ~179 tests |
-| `packages/mcp` | vitest | ~37 tests |
+Every package uses vitest. Run `npx turbo run test` for the whole suite, or `npx vitest run` inside a package.
