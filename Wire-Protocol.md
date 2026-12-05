@@ -24,7 +24,7 @@ Every server message has this structure:
 | `type` | string | Message category |
 | `timestamp` | string | ISO 8601 timestamp |
 | `muddown` | string | MUDdown markup content |
-| `meta` | object? | Optional metadata (room_id, region, inventoryState, etc.) |
+| `meta` | object? | Optional metadata (room_id, region, inventoryState, commandId, commandDone, ready, etc.). Clients must ignore keys they don't recognise |
 
 ### Message Types
 
@@ -32,7 +32,7 @@ Every server message has this structure:
 |------|---------|-----------|
 | `room` | Room description | Player enters a room or types `look` |
 | `narrative` | Atmospheric text | LLM-generated impressions, item examination, ambient events |
-| `system` | Server notifications | Help, inventory, who list, errors, welcome messages |
+| `system` | Server notifications | Help, inventory, who list, errors, welcome messages, command acknowledgements |
 | `combat` | Combat update | Each round of combat |
 | `dialogue` | NPC conversation | When talking to an NPC |
 
@@ -134,6 +134,38 @@ Clients should:
 - `help:` → Send `help <topic>` command
 
 ---
+
+## Command Completion and Connection Readiness
+
+The server tells a client when it has finished handling a command, and when the connect burst is over. See [SPECIFICATION.md §6.4](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#64-command-completion-and-connection-readiness).
+
+### Command acknowledgement
+
+When the handler for a `command` message returns, the server sends the client one `system` envelope with an empty `muddown` and:
+
+| `meta` key | Type | Meaning |
+|------------|------|---------|
+| `commandId` | string | The `id` of the client message being acknowledged |
+| `commandDone` | `true` | Every envelope the handler sent for that command came before this one |
+
+```json
+{ "v": 1, "id": "...", "type": "system", "timestamp": "...", "muddown": "", "meta": { "commandId": "c-42", "commandDone": true } }
+```
+
+- Output the handler awaits is sent before the acknowledgement. Later output (deferred narrative, timers, other players' actions) may arrive after it.
+- No acknowledgement is sent for:
+  - a command whose `id` is missing, empty, not a string, or longer than 128 characters (it is still handled)
+  - a message dropped by [rate limiting](#rate-limiting)
+  - a command that closes the connection (the close is the completion signal)
+  - `input` and `ping` messages
+
+### Connection readiness
+
+The last envelope of the connect burst (welcome, room, inventory state) carries `meta.ready: true`. A client may wait for it before sending its first command. Later output may still arrive after it.
+
+### Rendering rule
+
+Clients must not render an envelope whose `muddown` is empty, so acknowledgements never show up as blank messages.
 
 ## Rate Limiting
 

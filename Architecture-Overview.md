@@ -13,6 +13,8 @@ MUDdown/
 │   ├── server/     — WebSocket game server (Node.js + ws, port 3300)
 │   ├── client/     — Framework-agnostic client library
 │   ├── mcp/        — Model Context Protocol bridge
+│   ├── harness/    — End-to-end test harness (private server launcher, muddown-harness CLI)
+│   ├── e2e/        — End-to-end suites (protocol tests, Playwright browser tests)
 │   └── bridge/     — TLS telnet bridge (proxy to WebSocket game server)
 ├── apps/
 │   ├── website/    — Astro site: landing, spec, login, play client
@@ -32,6 +34,8 @@ mcp     ──→  shared
 mobile  ──→  client, shared
 desktop ──→  client, shared
 terminal──→  client, shared
+harness ──→  server, parser, shared
+e2e     ──→  harness, server, parser, shared, website
 website ──→  spec (reads Markdown at build time)
 ```
 
@@ -102,9 +106,10 @@ Node.js CLI client for playing MUDdown from the terminal. Renders MUDdown markup
 npm install                                       # Install all dependencies
 npx turbo run build                               # Build everything
 npx turbo run build --filter=@muddown/server...   # Build server + deps only
-npx turbo run test                                # Run all tests
+npx turbo run test                                # Run unit tests
+npm run test:all                                  # Run unit, end-to-end and browser suites
 ```
 
 ## Test Suites
 
-Every package uses vitest. Run `npx turbo run test` for the whole suite, or `npx vitest run` inside a package.
+Unit tests use vitest. Run `npx turbo run test` for all of them, or `npx vitest run` inside a package. `npm run test:all` also runs the end-to-end suites in `packages/e2e`: protocol tests against a private server on a fixture world (`test:e2e`) and Playwright tests on `/play` (`test:browser`).

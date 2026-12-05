@@ -11,7 +11,8 @@ git clone https://github.com/MUDdown/MUDdown.git
 cd MUDdown
 npm install
 npx turbo run build
-npx turbo run test
+(cd packages/e2e && npx playwright install chromium)   # once per machine; on Linux add --with-deps
+npm run test:all
 ```
 
 ## Developer Certificate of Origin (DCO)
@@ -45,11 +46,18 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 
 ## Testing
 
-All packages use **vitest**. Every PR must pass all tests.
+Unit tests use **vitest**. The end-to-end suites in `packages/e2e` run against a private server: protocol tests on a fixture world, and Playwright tests on the `/play` web client. Every PR must pass all of them.
+
+The browser tests need Chromium once per machine: `cd packages/e2e && npx playwright install chromium` (on Linux, add `--with-deps` for the system libraries).
 
 ```bash
-# Run all tests
-npx turbo run test
+# Run the unit, end-to-end and browser suites (unchanged packages are skipped)
+npm run test:all
+
+# Run one suite
+npx turbo run test           # unit
+npx turbo run test:e2e       # protocol tests
+npx turbo run test:browser   # Playwright tests on /play
 
 # Run specific package tests
 cd packages/server && npx vitest run
@@ -81,11 +89,11 @@ cd packages/server && npx vitest run tests/find-item.test.ts
 
 ## PR Workflow
 
-1. Create a feature branch from `main`
+1. Fork the repository and create a feature branch from `main`
 2. Make your changes, add tests
-3. Run `npx turbo run test` — all tests must pass
+3. Run `npm run test:all` — all tests must pass
 4. Commit with DCO sign-off (`git commit -s`)
-5. Push and open a PR against `main`
+5. Push to your fork and open a PR against `main`
 6. Address review feedback
 7. PR is squash-merged when approved
 

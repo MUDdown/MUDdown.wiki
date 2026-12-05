@@ -17,9 +17,11 @@ MUDdown runs on a **Debian 13+ (Trixie)** server with nginx for the static site 
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PORT` | `3300` | WebSocket server port |
+| `PORT` | `3300` | WebSocket server port (`0` picks a free port) |
 | `MUDDOWN_DB` | `muddown.sqlite` | SQLite database file path |
 | `WEBSITE_ORIGIN` | `http://localhost:4321` | CORS allowed origin |
+| `MUDDOWN_WORLD_DIR` | `packages/server/world` | Load the world from another directory (the e2e suites use a fixture world) |
+| `MUDDOWN_SEED` | *(unset)* | Integer `0`–`4294967295`; makes game randomness deterministic. For tests, not production |
 
 ### Rate Limiting
 
@@ -143,7 +145,7 @@ echo | openssl s_client -connect muddown.com:443 -groups X25519MLKEM768 2>/dev/n
 GitHub Actions handles build, test, and deploy on push to `main`. The workflow:
 1. Install dependencies
 2. Build all packages (excluding `@muddown/desktop`, which requires Rust/Tauri and has its own CI workflow)
-3. Run all tests
+3. Run all unit tests, plus the end-to-end protocol and Playwright browser suites in separate jobs
 4. Deploy to the production server (if on `main`)
 
 After restarting the services, the deploy fails unless ports 443 and 2323 both negotiate `X25519MLKEM768` with a client that offers only that group, so a change that drops post-quantum key exchange can't go unnoticed.

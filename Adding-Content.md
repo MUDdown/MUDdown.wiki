@@ -251,5 +251,5 @@ This validates:
 Run the full test suite before committing:
 
 ```bash
-npx turbo run test
+npm run test:all
 ```
