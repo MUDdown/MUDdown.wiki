@@ -9,7 +9,6 @@ The easiest way is the [**Downloads page**](https://muddown.com/download) — it
 Direct permalinks (always resolve to the latest signed release):
 
 - macOS (Apple Silicon): <https://muddown.com/download/macos-arm64>
-- macOS (Intel): <https://muddown.com/download/macos-x64>
 - Windows: <https://muddown.com/download/windows>
 - Linux (AppImage): <https://muddown.com/download/linux-appimage>
 - Linux (Debian): <https://muddown.com/download/linux-deb>
@@ -18,7 +17,6 @@ Direct permalinks (always resolve to the latest signed release):
 | Platform | File | Install |
 |----------|------|---------|
 | macOS (Apple Silicon) | `MUDdown_x.x.x_aarch64.dmg` | Open the `.dmg` and drag MUDdown to Applications |
-| macOS (Intel) | `MUDdown_x.x.x_x64.dmg` | Open the `.dmg` and drag MUDdown to Applications |
 | Windows | `MUDdown_x.x.x_x64.msi` | Run the installer and follow the prompts |
 | Linux (AppImage) | `MUDdown_x.x.x_amd64.AppImage` | `chmod +x` and run directly |
 | Linux (Debian) | `MUDdown_x.x.x_amd64.deb` | `sudo dpkg -i MUDdown_x.x.x_amd64.deb` |
