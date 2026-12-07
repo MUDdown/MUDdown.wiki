@@ -16,7 +16,8 @@ MUDdown/
 │   ├── mcp/        — Model Context Protocol bridge
 │   ├── harness/    — End-to-end test harness (private server launcher, muddown-harness CLI)
 │   ├── e2e/        — End-to-end suites (protocol tests, Playwright browser tests)
-│   └── bridge/     — TLS telnet bridge (proxy to WebSocket game server)
+│   ├── bridge/     — TLS telnet bridge (proxy to WebSocket game server)
+│   └── discord-bridge/ — Discord bot bridge (play through DMs, embeds and buttons)
 ├── apps/
 │   ├── website/    — Astro site: landing, spec, login, play client
 │   ├── mobile/     — Expo React Native app (iOS/Android)
@@ -28,17 +29,19 @@ MUDdown/
 ## Dependency Graph
 
 ```
-server  ──→  shared
-parser  ──→  shared
-telnet  ──→  shared
-client  ──→  telnet, shared
-mcp     ──→  shared
-mobile  ──→  client, shared
-desktop ──→  client, shared
-terminal──→  client, shared
-harness ──→  server, parser, shared
-e2e     ──→  harness, server, parser, shared, website
-website ──→  spec (reads Markdown at build time)
+server         ──→  parser, shared
+parser         ──→  shared
+telnet         ──→  shared
+client         ──→  telnet, shared
+mcp            ──→  shared
+bridge         ──→  client, shared
+discord-bridge ──→  client, parser, shared
+mobile         ──→  client, shared
+desktop        ──→  client, shared
+terminal       ──→  client, shared
+harness        ──→  server, parser, shared
+e2e            ──→  client, harness, server, parser, shared, website
+website        ──→  client, spec (reads the spec's Markdown at build time)
 ```
 
 ## Packages
@@ -96,6 +99,18 @@ Framework-agnostic client library:
 
 ### `packages/mcp`
 Model Context Protocol bridge. Exposes 16 structured tools (look, go, examine, get, drop, inventory, equip, unequip, use, talk, attack, say, combine, lore, available_actions, game_command) and 5 read-only resources so AI agents can play the game through typed MCP interfaces. See [MCP Integration](MCP-Integration) for the full tool reference.
+
+### `packages/harness`
+End-to-end test harness (private package). Launches a private game server, drives ack-driven sessions, and watches server stderr for errors. Also provides the stub telnet game (`startTelnetStub`) and the `muddown-harness` CLI, including `muddown-harness relay` for pointing `/connect` at a real telnet game locally.
+
+### `packages/e2e`
+End-to-end suites (private package). Protocol tests run against a private server on a fixture world (`test:e2e`); Playwright tests cover `/play` and `/connect` in a browser (`test:browser`).
+
+### `packages/bridge`
+TLS telnet bridge on port 2323. Proxies telnet clients to the WebSocket game server and renders MUDdown as ANSI text, with OSC 8 hyperlinks when the client supports them. See [Telnet Bridge](Telnet-Bridge).
+
+### `packages/discord-bridge`
+Discord bot bridge. Lets Discord users play through DMs, rendering MUDdown as embeds and buttons (no ANSI or OSC 8). See [Discord Bridge](Discord-Bridge).
 
 ### `apps/website`
 Astro 7 static site:

@@ -113,9 +113,12 @@ Config files are in `deploy/nginx/`:
 - `tls-key-exchange.conf` — TLS key exchange groups: hybrid post-quantum `X25519MLKEM768` first, classical X25519/P-256/P-384 as fallbacks. Installed to `/etc/nginx/conf.d/` so it also covers the HTTPS block certbot adds
 
 ```bash
-sudo cp deploy/nginx/*.conf /etc/nginx/sites-available/
-sudo ln -s /etc/nginx/sites-available/muddown.conf /etc/nginx/sites-enabled/
+sudo cp deploy/nginx/muddown.conf /etc/nginx/sites-available/muddown.conf
+sudo cp deploy/nginx/muddown-proxy.conf /etc/nginx/snippets/muddown-proxy.conf
+sudo cp deploy/nginx/security-headers.conf /etc/nginx/snippets/muddown-security-headers.conf
+sudo cp deploy/nginx/security-headers-connect.conf /etc/nginx/snippets/muddown-security-headers-connect.conf
 sudo cp deploy/nginx/tls-key-exchange.conf /etc/nginx/conf.d/muddown-tls-key-exchange.conf
+sudo ln -s /etc/nginx/sites-available/muddown.conf /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
