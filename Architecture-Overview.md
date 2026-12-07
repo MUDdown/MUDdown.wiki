@@ -11,6 +11,7 @@ MUDdown/
 │   ├── shared/     — TypeScript types: wire protocol, blocks, items, NPCs
 │   ├── parser/     — MUDdown parser (blocks, attributes, sections, links)
 │   ├── server/     — WebSocket game server (Node.js + ws, port 3300)
+│   ├── telnet/     — Telnet client protocol and terminal text (no DOM)
 │   ├── client/     — Framework-agnostic client library
 │   ├── mcp/        — Model Context Protocol bridge
 │   ├── harness/    — End-to-end test harness (private server launcher, muddown-harness CLI)
@@ -29,7 +30,8 @@ MUDdown/
 ```
 server  ──→  shared
 parser  ──→  shared
-client  ──→  shared
+telnet  ──→  shared
+client  ──→  telnet, shared
 mcp     ──→  shared
 mobile  ──→  client, shared
 desktop ──→  client, shared
@@ -72,6 +74,15 @@ The game server (Node.js + `ws` on port 3300):
 - Entity lifecycle hooks (onCreate, onReset, onContact)
 - Rate limiting (token bucket per session)
 
+### `packages/telnet`
+Telnet client protocol and terminal text for playing telnet games from the browser. Pure TypeScript with no DOM, in four stages:
+- Telnet parser and option negotiator (`TelnetParser`, `Negotiator`)
+- Decoder — bytes to text in the negotiated encoding, tolerant of bad bytes
+- ANSI/SGR colour codes (`AnsiParser`) — styled text runs
+- Line assembler (`LineAssembler`) — runs to lines and prompts
+
+`TelnetClient` chains the stages. See the `telnet-client` skill in the repo for the rules on untrusted game output.
+
 ### `packages/client`
 Framework-agnostic client library:
 - `MUDdownConnection` — WebSocket connection with auto-reconnect, `onDisplaced` event for last-in-wins session policy
@@ -80,6 +91,8 @@ Framework-agnostic client library:
 - `CommandHistory` — input history with up/down navigation
 - `resolveGameLink()` — click handler for game links
 - Inventory, hints, and link state management
+- `TelnetSession` — browser WebSocket to a telnet game (through a relay), which turns game output into `terminal` messages (see [Wire Protocol → Terminal Messages](Wire-Protocol#terminal-messages))
+- `renderTextRuns()` — text-run-to-HTML renderer for terminal messages; escapes every run
 
 ### `packages/mcp`
 Model Context Protocol bridge. Exposes 16 structured tools (look, go, examine, get, drop, inventory, equip, unequip, use, talk, attack, say, combine, lore, available_actions, game_command) and 5 read-only resources so AI agents can play the game through typed MCP interfaces. See [MCP Integration](MCP-Integration) for the full tool reference.
@@ -112,4 +125,4 @@ npm run test:all                                  # Run unit, end-to-end and bro
 
 ## Test Suites
 
-Unit tests use vitest. Run `npx turbo run test` for all of them, or `npx vitest run` inside a package. `npm run test:all` also runs the end-to-end suites in `packages/e2e`: protocol tests against a private server on a fixture world (`test:e2e`) and Playwright tests on `/play` (`test:browser`).
+Unit tests use vitest. Run `npx turbo run test` for all of them, or `npx vitest run` inside a package. `npm run test:all` also runs the end-to-end suites in `packages/e2e`: protocol tests against a private server on a fixture world (`test:e2e`) and Playwright tests on `/play` and `/connect` (`test:browser`). The harness also provides a stub telnet game (`startTelnetStub`) for the telnet session tests, and `muddown-harness relay` to point the `/connect` page at a real telnet game locally.

@@ -67,6 +67,41 @@ The system block also carries an optional `scope` attribute that tells multi-use
 
 Multi-user transports (Discord bridge, IRC bridge) MUST publish only `scope="world"` to a shared channel by default; per-player scope requires explicit per-channel opt-in. Unknown values fall back to `player`. See [MUDdown Format → System Block Scope](MUDdown-Format#system-block-scope) and [spec §3.6](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#36-system-block).
 
+### Terminal Messages
+
+A `terminal` message carries output from a telnet game. It is built by the client (`TelnetSession`, from the game's bytes) and is **never sent by a MUDdown server**.
+
+```json
+{
+  "v": 1,
+  "id": "550e8400-e29b-41d4-a716-446655440002",
+  "type": "terminal",
+  "timestamp": "2026-12-06T12:00:00.000Z",
+  "muddown": "```\nHello\n```",
+  "meta": {
+    "terminal": {
+      "lines": [[{ "text": "Hello", "style": { "bold": true, "fg": { "kind": "palette", "index": 1 } } }]],
+      "prompt": true,
+      "replaces": "550e8400-e29b-41d4-a716-446655440001"
+    }
+  }
+}
+```
+
+| `meta.terminal` field | Type | Description |
+|-----------------------|------|-------------|
+| `lines` | `TextRun[][]` | Lines, each a list of text runs |
+| `prompt` | `true`? | The message is a single line with no line end yet (a prompt) |
+| `replaces` | string? | `id` of the prompt message this one supersedes |
+
+Types, from `@muddown/shared`:
+
+- `TextRun` — `{ text: string; style?: TextStyle }`
+- `TextStyle` — optional `fg` and `bg` (`Color`), plus the flags `bold`, `faint`, `italic`, `underline`, `strike`, `overline`, `inverse` (each `true` when set)
+- `Color` — `{ kind: "palette"; index }` (0–255) or `{ kind: "rgb"; r; g; b }`
+
+The `muddown` field is only a plain-text fallback: the same text in a fenced code block. Renderers must use `meta.terminal` and must never parse a terminal message's text as MUDdown, because everything a game sends is untrusted. `TerminalMessage` and `SessionMessage` (`ServerMessage | TerminalMessage`) are not yet in `SPECIFICATION.md`.
+
 ### Endpoints
 
 A MUDdown server exposes its WebSocket protocol on its HTTP listener. The reference server at `packages/server` provides two paths:

@@ -109,6 +109,7 @@ Config files are in `deploy/nginx/`:
 - `muddown.conf` — Main site config (static files + WebSocket proxy)
 - `muddown-proxy.conf` — WebSocket proxy settings
 - `security-headers.conf` — CSP, HSTS, and other security headers
+- `security-headers-connect.conf` — a copy of the site headers for the `/connect` page, whose CSP `connect-src` is `'self' wss:` so the page can open a WebSocket to any game server. Every other header must match `security-headers.conf` (a test checks this)
 - `tls-key-exchange.conf` — TLS key exchange groups: hybrid post-quantum `X25519MLKEM768` first, classical X25519/P-256/P-384 as fallbacks. Installed to `/etc/nginx/conf.d/` so it also covers the HTTPS block certbot adds
 
 ```bash
@@ -117,6 +118,14 @@ sudo ln -s /etc/nginx/sites-available/muddown.conf /etc/nginx/sites-enabled/
 sudo cp deploy/nginx/tls-key-exchange.conf /etc/nginx/conf.d/muddown-tls-key-exchange.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
+
+#### Connect page locations
+
+`muddown.conf` serves the telnet web client at `/connect` with two locations, `location = /connect` and `location ^~ /connect/` (so `/connected` is not caught). Both include `snippets/muddown-security-headers-connect.conf` instead of the normal headers snippet.
+
+- `deploy/setup.sh` and `deploy/patch-nginx.sh` copy the snippet to `/etc/nginx/snippets/muddown-security-headers-connect.conf`. `setup.sh` warns, and `patch-nginx.sh` logs, when the live site config does not include it.
+- Certbot edits the live `/etc/nginx/sites-available/muddown.conf`, so the two `/connect` locations must be merged into it by hand, taken from the repo's `muddown.conf` (`patch-nginx.sh` writes it to `muddown.conf.repo-new`). Until then `/connect` is served with the strict headers and cannot reach any game.
+- While the live config lacks them, `patch-nginx.sh` still applies the snippets and reloads nginx, then exits `2`. The deploy workflow reports that as a pending site merge, not a failure.
 
 ### 6. TLS Certificate
 

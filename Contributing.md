@@ -46,7 +46,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 
 ## Testing
 
-Unit tests use **vitest**. The end-to-end suites in `packages/e2e` run against a private server: protocol tests on a fixture world, and Playwright tests on the `/play` web client. Every PR must pass all of them.
+Unit tests use **vitest**. The end-to-end suites in `packages/e2e` run against a private server: protocol tests on a fixture world, and Playwright tests on the `/play` and `/connect` web clients. Every PR must pass all of them.
 
 The browser tests need Chromium once per machine: `cd packages/e2e && npx playwright install chromium` (on Linux, add `--with-deps` for the system libraries).
 
@@ -57,17 +57,34 @@ npm run test:all
 # Run one suite
 npx turbo run test           # unit
 npx turbo run test:e2e       # protocol tests
-npx turbo run test:browser   # Playwright tests on /play
+npx turbo run test:browser   # Playwright tests on /play and /connect
 
 # Run specific package tests
 cd packages/server && npx vitest run
 cd packages/parser && npx vitest run
+cd packages/telnet && npx vitest run
 cd packages/client && npx vitest run
 cd packages/mcp && npx vitest run
 
 # Run a specific test file
 cd packages/server && npx vitest run tests/find-item.test.ts
 ```
+
+### Telnet Client Tests
+
+The telnet web client has three layers of tests:
+
+- `packages/telnet` and `packages/client` unit tests (vitest)
+- `packages/e2e/protocol/telnet-session.test.ts` — `TelnetSession` against the harness's stub telnet game (`startTelnetStub`, scripted by hand)
+- `packages/e2e/browser/connect.spec.ts` — Playwright tests on `/connect`
+
+To try the page against a real telnet game locally, run the stand-in relay:
+
+```bash
+npx muddown-harness relay --target <host:port> [--port <n>]
+```
+
+It listens on `localhost` only, pipes to the one target chosen at start-up, and refuses pages served from other origins. It prints a `wsUrl` to enter on `/connect`. Never commit text captured from a real game; write stub scripts by hand.
 
 ### Testing Guidelines
 
