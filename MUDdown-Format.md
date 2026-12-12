@@ -89,13 +89,17 @@ Standard Markdown link syntax with special schemes:
 
 ```markdown
 [North](go:north)
-[Attack the wolf](cmd:attack wolf)
+[Attack the wolf](<cmd:attack wolf>)
 [rusty key](item:rusty-key)
 [town crier](npc:crier)
 [@Tharion](player:some-uuid)
 [combat help](help:combat)
 [MUDdown](url:https://muddown.com)
 ```
+
+A link target ends at the first space. A target that holds a space, or whose parentheses do not balance, must be written between angle brackets, as in `[Attack the wolf](<cmd:attack wolf>)`. A target whose parentheses balance should be. See [spec §4](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#4-interactive-links).
+
+MUDdown's Markdown is the Markdown Text dialect (CommonMark with GitHub Flavored Markdown tables, strikethrough and task lists), read one line at a time. A pinned copy of the standard lives in [`packages/spec/standards/markdown-text/`](https://github.com/MUDdown/MUDdown/tree/main/packages/spec/standards/markdown-text).
 
 See [Wire Protocol — Link Schemes](Wire-Protocol#interactive-link-schemes) for client handling.
 

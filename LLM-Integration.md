@@ -82,12 +82,13 @@ Server checks isLlmConfigured()
 ## Sanitization
 
 All LLM output is **sanitized** before delivery to prevent injection:
-- `:::` sequences are prefixed with zero-width spaces (prevents fake container blocks)
-- Scheme links like `](item:...)` are broken (prevents fake interactive links)
-- Leading `#` headings are neutralized (prevents fake section headers)
 - Newlines are collapsed to spaces (for single-line outputs)
+- `:::` sequences are prefixed with zero-width spaces (prevents fake container blocks)
+- Every inline link is broken with a zero-width space between `]` and `(` (prevents fake interactive links)
+- Every web address and autolink is broken with a zero-width space between `http`, `https` or `mailto` and its `:` (prevents bare addresses becoming links)
+- A leading heading marker, code fence, or `<details>` / `<summary>` line gets a zero-width space in front, so it reads as a paragraph (prevents fake headers, code blocks and folded sections)
 
-This is handled by `sanitizeRoomDescription()` in `packages/server/src/helpers.ts`. The `buildNarrativeImpression()` helper in the same file wraps the sanitized text in a blockquote format (prefixing each line with `> `) for delivery as a `type: "narrative"` message.
+This is handled by `sanitizeUntrustedText()` in `packages/server/src/helpers.ts`, the server's sanitizer for any text it did not write (see [spec §6.6](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#66-text-the-server-did-not-write)). It is applied to NPC speech and narrative, hints, lore answers, the player's echoed line when talking to an NPC (`buildPlayerTalkEcho()`), and `say`. LLM room descriptions go through `sanitizeRoomDescription()`, a wrapper that calls it. The `buildNarrativeImpression()` helper in the same file wraps the sanitized text in a blockquote format (prefixing each line with `> `) for delivery as a `type: "narrative"` message.
 
 ## Adding LLM to an NPC
 

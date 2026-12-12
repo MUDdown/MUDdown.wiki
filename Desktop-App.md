@@ -40,6 +40,8 @@ The Downloads page lists each asset's SHA256 digest and includes copy-paste veri
 
 ## Features
 
+Game output renders the Markdown Text dialect: headings, tables, code blocks and task boxes.
+
 ### System Tray
 
 MUDdown sits in your system tray with a connection status indicator. Right-click the tray icon for:

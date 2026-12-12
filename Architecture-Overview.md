@@ -47,7 +47,7 @@ website        ──→  client, spec (reads the spec's Markdown at build time)
 ## Packages
 
 ### `packages/spec`
-The MUDdown specification document (v0.1.0 draft). Pure Markdown, no build step. Defines container blocks, link schemes, wire protocol, ARIA roles, and conformance levels.
+The MUDdown specification document (v0.2.0-draft). Pure Markdown, no build step. Defines container blocks, link schemes, wire protocol, ARIA roles, and conformance levels.
 
 ### `packages/shared`
 Shared TypeScript types used across all packages:
@@ -65,6 +65,8 @@ Parses MUDdown markup into structured data:
 - `extractLinks()` — find game links with scheme/target/display
 - `parseSections()` — split content by H2 headings
 - `parse()` — full document parser (frontmatter + blocks)
+- `LineReader` — reads Markdown lines one at a time, by the line rules of the Markdown Text dialect
+- `parseInline()` — reads a line's inline markup (emphasis, code spans, links) into text and spans
 
 ### `packages/server`
 The game server (Node.js + `ws` on port 3300):
@@ -78,11 +80,12 @@ The game server (Node.js + `ws` on port 3300):
 - Rate limiting (token bucket per session)
 
 ### `packages/telnet`
-Telnet client protocol and terminal text for playing telnet games from the browser. Pure TypeScript with no DOM, in four stages:
+Telnet client protocol and terminal text for playing telnet games from the browser. Pure TypeScript with no DOM, in five stages:
 - Telnet parser and option negotiator (`TelnetParser`, `Negotiator`)
 - Decoder — bytes to text in the negotiated encoding, tolerant of bad bytes
 - ANSI/SGR colour codes (`AnsiParser`) — styled text runs
 - Line assembler (`LineAssembler`) — runs to lines and prompts
+- Markdown tracker (`MarkdownTracker`) — follows OSC 67 sequences to tell which lines belong to a Markdown message. The negotiator reports the NEW-ENVIRON user variable `MARKDOWN`, so a game knows the client reads them
 
 `TelnetClient` chains the stages. See the `telnet-client` skill in the repo for the rules on untrusted game output.
 
@@ -94,8 +97,11 @@ Framework-agnostic client library:
 - `CommandHistory` — input history with up/down navigation
 - `resolveGameLink()` — click handler for game links
 - Inventory, hints, and link state management
-- `TelnetSession` — browser WebSocket to a telnet game (through a relay), which turns game output into `terminal` messages (see [Wire Protocol → Terminal Messages](Wire-Protocol#terminal-messages))
+- `TelnetSession` — browser WebSocket to a telnet game (through a relay), which turns plain game output into `terminal` messages and a game's Markdown messages into `narrative` and `update` messages (see [Wire Protocol → Terminal Messages](Wire-Protocol#terminal-messages))
 - `renderTextRuns()` — text-run-to-HTML renderer for terminal messages; escapes every run
+- `TelnetMessageBuilder` — turns a telnet client's events into the session messages `TelnetSession` emits
+- `MarkdownDrawer` / `renderMarkdownMessage()` — draw Markdown Text lines as HTML, with links made by a link policy; `renderMarkdownMessage()` draws one whole message and drops its container fence lines
+- `MarkdownTranscript` — keeps the reader and drawer for a telnet game's Markdown message across its parts, and each message's task count for updates
 
 ### `packages/mcp`
 Model Context Protocol bridge. Exposes 16 structured tools (look, go, examine, get, drop, inventory, equip, unequip, use, talk, attack, say, combine, lore, available_actions, game_command) and 5 read-only resources so AI agents can play the game through typed MCP interfaces. See [MCP Integration](MCP-Integration) for the full tool reference.

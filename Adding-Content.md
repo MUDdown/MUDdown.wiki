@@ -44,6 +44,7 @@ Narrative description of the room. Write 2-3 sentences describing what the playe
 3. **Items in frontmatter** — List item IDs in the YAML `items:` array for the runtime loader. The `## Items` section is the display template.
 4. **Region folder** — Place the file in the matching region directory
 5. **Valid lighting** — Use: `bright`, `warm`, `overcast`, `ethereal`, `dim`, or `dark`
+6. **One line per paragraph** — Write each paragraph on one source line, with a blank line between paragraphs. Every newline is a line break in the Markdown Text dialect, and `world-integrity.test.ts` fails a hard-wrapped paragraph.
 
 ### Frontmatter Fields
 

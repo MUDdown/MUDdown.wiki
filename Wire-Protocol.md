@@ -24,7 +24,7 @@ Every server message has this structure:
 | `type` | string | Message category |
 | `timestamp` | string | ISO 8601 timestamp |
 | `muddown` | string | MUDdown markup content |
-| `meta` | object? | Optional metadata (room_id, region, inventoryState, commandId, commandDone, ready, etc.). Clients must ignore keys they don't recognise |
+| `meta` | object? | Optional metadata (room_id, region, inventoryState, commandId, commandDone, ready, and the [§6.2.1](#marks-table-hints-and-styles) keys mark, table, styles, continues, etc.). Clients must ignore keys they don't recognise |
 
 ### Message Types
 
@@ -35,6 +35,9 @@ Every server message has this structure:
 | `system` | Server notifications | Help, inventory, who list, errors, welcome messages, command acknowledgements |
 | `combat` | Combat update | Each round of combat |
 | `dialogue` | NPC conversation | When talking to an NPC |
+| `update` | Change to the mark or task boxes of a message already shown | See [Updates](#updates) |
+
+A telnet game's Markdown messages arrive as `narrative` envelopes that carry the [§6.2.1](#marks-table-hints-and-styles) `meta` keys.
 
 ### System Message Subtypes
 
@@ -67,6 +70,32 @@ The system block also carries an optional `scope` attribute that tells multi-use
 
 Multi-user transports (Discord bridge, IRC bridge) MUST publish only `scope="world"` to a shared channel by default; per-player scope requires explicit per-channel opt-in. Unknown values fall back to `player`. See [MUDdown Format → System Block Scope](MUDdown-Format#system-block-scope) and [spec §3.6](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#36-system-block).
 
+### Marks, Table Hints and Styles
+
+A `room`, `combat`, `dialogue`, `system` or `narrative` envelope may carry these `meta` keys:
+
+| `meta` key | Type | Description |
+|------------|------|-------------|
+| `mark` | string | `neutral`, `ok`, `info`, `warn`, `error`, `busy`, or a six-digit hex colour. Shown beside the message's first line |
+| `table` | object | Hints for every table in the message: `grid` (`none`, `rows`, `cols`, `all`), `stripes` (`none`, `rows`), `rowHeaders` (`true`) |
+| `styles` | array | One array per line of `muddown`, of `{ start, length, style }` ranges (UTF-16 units) that carry colour or an OSC 8 address |
+| `continues` | string | `id` of the first envelope of the message this one carries on |
+
+All of these are optional for a client. A mark never says something the text does not, and a client must not make a link from a style's `link`. The mark and table hints travel on the first envelope of a message only. See [spec §6.2.1](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#621-marks-table-hints-and-message-parts).
+
+### Updates
+
+An `update` envelope changes the mark or task boxes of a message already shown. Its `muddown` is always empty; it is applied, not rendered.
+
+| `meta.update` key | Type | Description |
+|-------------------|------|-------------|
+| `target` | string | `id` of the first envelope of the message to change |
+| `mark` | string? | A new mark, or `none` to remove it |
+| `check` | number[]? | Tasks that become done |
+| `uncheck` | number[]? | Tasks that become not yet done |
+
+`check` and `uncheck` count the message's tasks from 1, in the order they were sent, across all its parts. A client ignores an update whose `target` it does not know. See [spec §6.2.2](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#622-updates).
+
 ### Terminal Messages
 
 A `terminal` message carries output from a telnet game. It is built by the client (`TelnetSession`, from the game's bytes) and is **never sent by a MUDdown server**.
@@ -97,10 +126,10 @@ A `terminal` message carries output from a telnet game. It is built by the clien
 Types, from `@muddown/shared`:
 
 - `TextRun` — `{ text: string; style?: TextStyle }`
-- `TextStyle` — optional `fg` and `bg` (`Color`), plus the flags `bold`, `faint`, `italic`, `underline`, `strike`, `overline`, `inverse` (each `true` when set)
+- `TextStyle` — optional `fg` and `bg` (`Color`), plus the flags `bold`, `faint`, `italic`, `underline`, `strike`, `overline`, `inverse` (each `true` when set), and an optional `link`: the address of an OSC 8 hyperlink that covers the text. It is recorded, never drawn or activated
 - `Color` — `{ kind: "palette"; index }` (0–255) or `{ kind: "rgb"; r; g; b }`
 
-The `muddown` field is only a plain-text fallback: the same text in a fenced code block. Renderers must use `meta.terminal` and must never parse a terminal message's text as MUDdown, because everything a game sends is untrusted. `TerminalMessage` and `SessionMessage` (`ServerMessage | TerminalMessage`) are not yet in `SPECIFICATION.md`.
+The `muddown` field is only a plain-text fallback: the same text in a fenced code block. Renderers must use `meta.terminal` and must never parse a terminal message's text as MUDdown, because everything a game sends is untrusted. A session's messages are typed as `SessionMessage` (`ServerMessage | TerminalMessage | UpdateMessage`). See [spec §6.5](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#65-terminal-text).
 
 ### Endpoints
 
@@ -150,10 +179,14 @@ A MUDdown server exposes its WebSocket protocol on its HTTP listener. The refere
 
 MUDdown supports special link schemes for interactive elements. The client resolves these into actions or UI events.
 
+A link target ends at the first space. A target that holds a space, or whose parentheses do not balance, must be written between angle brackets: `[Attack](<cmd:attack guard>)`. A target whose parentheses balance should be. Any other target may be written either way. See [spec §4](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#4-interactive-links).
+
+Before sending text it did not write (what a player typed, or what a language model wrote), the server breaks the links and bare web addresses in it so none of them becomes a link. See [spec §6.6](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#66-text-the-server-did-not-write).
+
 | Scheme | Syntax | Action |
 |--------|--------|--------|
 | `go:` | `[North](go:north)` | Move in a direction |
-| `cmd:` | `[Attack](cmd:attack guard)` | Execute any command |
+| `cmd:` | `[Attack](<cmd:attack guard>)` | Execute any command |
 | `item:` | `[rusty key](item:rusty-key)` | Examine an item |
 | `npc:` | `[town crier](npc:crier)` | Examine or talk to an NPC |
 | `player:` | `[@Tharion](player:uuid)` | Reference a player |
