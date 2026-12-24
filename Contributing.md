@@ -75,8 +75,8 @@ cd packages/server && npx vitest run tests/find-item.test.ts
 The telnet web client has three layers of tests:
 
 - `packages/telnet` and `packages/client` unit tests (vitest)
-- `packages/e2e/protocol/telnet-session.test.ts` — `TelnetSession` against the harness's stub telnet game (`startTelnetStub`, scripted by hand)
-- `packages/e2e/browser/connect.spec.ts` — Playwright tests on `/connect`
+- `packages/e2e/protocol/telnet-session.test.ts` — `TelnetSession` against the harness's stub telnet game (`startTelnetStub`, scripted by hand); `telnet-links.test.ts` beside it covers links
+- `packages/e2e/browser/connect.spec.ts` and `connect-links.spec.ts` — Playwright tests on `/connect`
 
 To try the page against a real telnet game locally, run the stand-in relay:
 
@@ -85,6 +85,12 @@ npx muddown-harness relay --target <host:port> [--port <n>]
 ```
 
 It listens on `localhost` only, pipes to the one target chosen at start-up, and refuses pages served from other origins. It prints a `wsUrl` to enter on `/connect`. Never commit text captured from a real game; write stub scripts by hand.
+
+To try links by hand without a real game, run a stub that plays a room with every kind of link, and enter the `wsUrl` it prints on `/connect`:
+
+```bash
+npx muddown-harness stub --script links
+```
 
 ### Testing Guidelines
 

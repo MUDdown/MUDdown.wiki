@@ -78,10 +78,12 @@ A `room`, `combat`, `dialogue`, `system` or `narrative` envelope may carry these
 |------------|------|-------------|
 | `mark` | string | `neutral`, `ok`, `info`, `warn`, `error`, `busy`, or a six-digit hex colour. Shown beside the message's first line |
 | `table` | object | Hints for every table in the message: `grid` (`none`, `rows`, `cols`, `all`), `stripes` (`none`, `rows`), `rowHeaders` (`true`) |
-| `styles` | array | One array per line of `muddown`, of `{ start, length, style }` ranges (UTF-16 units) that carry colour or an OSC 8 address |
+| `styles` | array | One array per line of `muddown`, of `{ start, length, style }` ranges (UTF-16 units) that carry colour or an OSC 8 link key (`style.link`, a key into `links`) |
 | `continues` | string | `id` of the first envelope of the message this one carries on |
+| `links` | object | Table from a key to a [link record](#link-records), for the keys in this envelope's `styles` |
+| `presets` | object | OSC 8 presets, by name, in force for the Markdown links in this envelope's `muddown` |
 
-All of these are optional for a client. A mark never says something the text does not, and a client must not make a link from a style's `link`. The mark and table hints travel on the first envelope of a message only. See [spec §6.2.1](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#621-marks-table-hints-and-message-parts).
+All of these are optional for a client. A mark never says something the text does not. The mark and table hints travel on the first envelope of a message only. Lines read under different presets are sent as separate envelopes. [Link Records](#link-records) says when a client may make a link. See [spec §6.2.1](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#621-marks-table-hints-and-message-parts).
 
 ### Updates
 
@@ -122,14 +124,40 @@ A `terminal` message carries output from a telnet game. It is built by the clien
 | `lines` | `TextRun[][]` | Lines, each a list of text runs |
 | `prompt` | `true`? | The message is a single line with no line end yet (a prompt) |
 | `replaces` | string? | `id` of the prompt message this one supersedes |
+| `links` | `LinkTable`? | Table from a key to a [link record](#link-records), holding only the keys this envelope's runs hold |
 
 Types, from `@muddown/shared`:
 
 - `TextRun` — `{ text: string; style?: TextStyle }`
-- `TextStyle` — optional `fg` and `bg` (`Color`), plus the flags `bold`, `faint`, `italic`, `underline`, `strike`, `overline`, `inverse` (each `true` when set), and an optional `link`: the address of an OSC 8 hyperlink that covers the text. It is recorded, never drawn or activated
+- `TextStyle` — optional `fg` and `bg` (`Color`), plus the flags `bold`, `faint`, `italic`, `underline`, `strike`, `overline`, `inverse` (each `true` when set), and an optional `link`: the key of the OSC 8 hyperlink that covers the text. Its record, if it has one, is in `links`
 - `Color` — `{ kind: "palette"; index }` (0–255) or `{ kind: "rgb"; r; g; b }`
 
 The `muddown` field is only a plain-text fallback: the same text in a fenced code block. Renderers must use `meta.terminal` and must never parse a terminal message's text as MUDdown, because everything a game sends is untrusted. A session's messages are typed as `SessionMessage` (`ServerMessage | TerminalMessage | UpdateMessage`). See [spec §6.5](https://github.com/MUDdown/MUDdown/blob/main/packages/spec/SPECIFICATION.md#65-terminal-text).
+
+### Link Records
+
+A link record describes an OSC 8 link from a telnet game. `terminal` envelopes carry records in `meta.terminal.links`; the parts of a telnet game's Markdown message carry them in `meta.links`.
+
+```json
+"links": { "l1": { "action": { "kind": "send", "command": "look north" }, "config": { "tooltip": "Look north" } } }
+```
+
+| `action` | Destination | On activation |
+|----------|-------------|---------------|
+| `{ kind: "send", command }` | `send:` | Sends the command to the game |
+| `{ kind: "prompt", text }` | `prompt:` | Puts the text on the input line without sending it |
+| `{ kind: "local" }` | `local:` | Sends nothing by itself; used for menus, selections and spoilers |
+| `{ kind: "web", url }` | `http:`, `https:` | Opens the address |
+| `{ kind: "mail", url }` | `mailto:` | Opens the address |
+
+`config` is optional. It holds what the link's parameters and presets say: `style`, `tooltip`, `menu`, `title`, `visibility`, `spoiler`, `disabled` and `selection`. The types are `LinkRecord`, `LinkAction`, `LinkConfig`, `LinkTable` and `LinkPresets` in `@muddown/shared`.
+
+- A key with no entry in `links` is not a link; its text is shown as plain text.
+- A client may make a link only from a record in `links`, or from a destination it reads under the rules of the OSC 8 standard.
+- A client must not read a telnet game's destination as a MUDdown link scheme (`cmd:`, `go:` and so on).
+- A client that receives `links` or `presets` over a network must check them as it would check a URI.
+
+The repo keeps a pinned copy of the [OSC 8 standard](https://github.com/MUDdown/MUDdown/tree/main/packages/spec/standards/osc8-hyperlinks).
 
 ### Endpoints
 

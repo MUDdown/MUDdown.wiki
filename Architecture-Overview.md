@@ -47,7 +47,7 @@ website        ──→  client, spec (reads the spec's Markdown at build time)
 ## Packages
 
 ### `packages/spec`
-The MUDdown specification document (v0.2.0-draft). Pure Markdown, no build step. Defines container blocks, link schemes, wire protocol, ARIA roles, and conformance levels.
+The MUDdown specification document (v0.3.0-draft). Pure Markdown, no build step. Defines container blocks, link schemes, wire protocol, ARIA roles, and conformance levels.
 
 ### `packages/shared`
 Shared TypeScript types used across all packages:
@@ -83,9 +83,11 @@ The game server (Node.js + `ws` on port 3300):
 Telnet client protocol and terminal text for playing telnet games from the browser. Pure TypeScript with no DOM, in five stages:
 - Telnet parser and option negotiator (`TelnetParser`, `Negotiator`)
 - Decoder — bytes to text in the negotiated encoding, tolerant of bad bytes
-- ANSI/SGR colour codes (`AnsiParser`) — styled text runs
+- ANSI/SGR colour codes and OSC 8 links (`AnsiParser`) — styled text runs, with a checked [link record](Wire-Protocol#link-records) for each link the client can make
 - Line assembler (`LineAssembler`) — runs to lines and prompts
 - Markdown tracker (`MarkdownTracker`) — follows OSC 67 sequences to tell which lines belong to a Markdown message. The negotiator reports the NEW-ENVIRON user variable `MARKDOWN`, so a game knows the client reads them
+
+The negotiator also reports the fifteen `OSC_HYPERLINKS*` user variables of the OSC 8 standard: `1` for each link feature the client supports, `0` for the rest. When the player turns links off or on, it sends the new values of the ones the game asked about with `INFO`. `/connect` supports all of them except `OSC_HYPERLINKS_GMCP`.
 
 `TelnetClient` chains the stages. See the `telnet-client` skill in the repo for the rules on untrusted game output.
 
@@ -101,13 +103,14 @@ Framework-agnostic client library:
 - `renderTextRuns()` — text-run-to-HTML renderer for terminal messages; escapes every run
 - `TelnetMessageBuilder` — turns a telnet client's events into the session messages `TelnetSession` emits
 - `MarkdownDrawer` / `renderMarkdownMessage()` — draw Markdown Text lines as HTML, with links made by a link policy; `renderMarkdownMessage()` draws one whole message and drops its container fence lines
+- `LinkEngine` — decides what a telnet game's links do: activation, menus, selections, look and timed visibility. It has no DOM; on `/connect`, `apps/website/src/lib/connect-links.ts` draws its results
 - `MarkdownTranscript` — keeps the reader and drawer for a telnet game's Markdown message across its parts, and each message's task count for updates
 
 ### `packages/mcp`
 Model Context Protocol bridge. Exposes 16 structured tools (look, go, examine, get, drop, inventory, equip, unequip, use, talk, attack, say, combine, lore, available_actions, game_command) and 5 read-only resources so AI agents can play the game through typed MCP interfaces. See [MCP Integration](MCP-Integration) for the full tool reference.
 
 ### `packages/harness`
-End-to-end test harness (private package). Launches a private game server, drives ack-driven sessions, and watches server stderr for errors. Also provides the stub telnet game (`startTelnetStub`) and the `muddown-harness` CLI, including `muddown-harness relay` for pointing `/connect` at a real telnet game locally.
+End-to-end test harness (private package). Launches a private game server, drives ack-driven sessions, and watches server stderr for errors. Also provides the stub telnet game (`startTelnetStub`) and the `muddown-harness` CLI, including `muddown-harness relay` for pointing `/connect` at a real telnet game locally and `muddown-harness stub --script links` for a demonstration room with every kind of link.
 
 ### `packages/e2e`
 End-to-end suites (private package). Protocol tests run against a private server on a fixture world (`test:e2e`); Playwright tests cover `/play` and `/connect` in a browser (`test:browser`).
@@ -123,6 +126,7 @@ Astro 7 static site:
 - Landing page, features showcase, specification docs
 - Login page (OAuth flows)
 - Play page (full web MUD client with WebSocket connection)
+- Connect page (`/connect`, a client for telnet games, with colours, Markdown messages and OSC 8 links)
 - Privacy policy, licenses, games directory
 
 ### `apps/mobile`
